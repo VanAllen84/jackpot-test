@@ -54,6 +54,32 @@ body.test .testband { display:block; }
 .chip { --k:#888; border:1px solid color-mix(in srgb,var(--k) 55%,transparent); background:rgba(255,255,255,.03); color:var(--leise); border-radius:20px; padding:7px 12px; font-size:.82rem; cursor:pointer; }
 .chip.an { background:color-mix(in srgb,var(--k) 30%,transparent); color:#fff; border-color:var(--k); box-shadow:0 0 12px color-mix(in srgb,var(--k) 40%,transparent); }
 .chip.top { --k:var(--gold); }
+.katwahl { display:flex; align-items:center; gap:10px; width:100%; max-width:420px; margin:0 auto 12px; padding:10px 14px; border-radius:16px; border:1px solid var(--linie); background:var(--flaeche); cursor:pointer; text-align:left; }
+.katwahl.top { border-color:rgba(212,175,55,.7); }
+.katwahl-punkte { display:flex; flex:none; }
+.katwahl-punkte i { width:12px; height:12px; border-radius:50%; margin-right:-4px; box-shadow:0 0 0 2px #0b0810; }
+.katwahl-txt { flex:1; min-width:0; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-left:6px; }
+.katwahl-n { flex:none; font-size:.78rem; color:var(--leise); }
+.katliste { max-height:52vh; overflow:auto; margin:0 -4px; padding:0 4px; }
+.katzeile { display:flex; align-items:center; gap:12px; padding:9px 2px; border-bottom:1px solid var(--linie); cursor:pointer; }
+.katzeile .katname { flex:1; min-width:0; }
+.katzeile small { color:var(--leise); font-size:.78rem; }
+.katpunkt { width:30px; height:30px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:.95rem; border:0; padding:0; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
+.katpunkt.gross { width:40px; height:40px; font-size:1.2rem; cursor:pointer; }
+.katfilter { margin:0 0 12px; }
+.katwahl-edit { display:flex; flex-wrap:wrap; gap:7px; }
+.katedit { padding:8px 0; border-bottom:1px solid var(--linie); }
+.katedit-kopf { display:flex; align-items:center; gap:8px; }
+.katedit-kopf input { flex:1; min-width:0; padding:9px 10px; }
+.katedit.weg { opacity:.75; }
+.rund.klein { width:32px; height:32px; font-size:.85rem; }
+.rund:disabled { opacity:.3; }
+.symbolraster { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+.symbolraster button { aspect-ratio:1; border-radius:12px; border:1px solid var(--linie); background:var(--flaeche); font-size:1.4rem; cursor:pointer; }
+.symbolraster button.an { border-color:var(--gold); background:rgba(212,175,55,.2); }
+.farbraster { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:12px; }
+.farbraster button { aspect-ratio:1; border-radius:50%; border:2px solid transparent; cursor:pointer; }
+.farbraster button.an { border-color:#fff; box-shadow:0 0 0 2px var(--gold); }
 .tipp { margin:0 0 12px; padding:10px 12px; border-radius:12px; border:1px solid rgba(212,175,55,.5); background:rgba(212,175,55,.1); font-size:.86rem; display:flex; gap:10px; align-items:center; }
 .tipp button { margin-left:auto; flex:none; border:1px solid var(--gold); background:none; color:var(--gold2); border-radius:16px; padding:4px 12px; cursor:pointer; }
 .modus { display:flex; margin:0 auto 14px; width:max-content; max-width:100%; border:1px solid var(--linie); border-radius:24px; overflow:hidden; background:var(--flaeche); }
@@ -237,7 +263,7 @@ body.hatentwurf { padding-bottom:calc(var(--nh) + 90px); }
   <button type="button" data-s="einstellungen" onclick="location.hash='#einstellungen'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
 </div></nav>
 
-<div class="blatt-ov" id="blattOv" onclick="if(event.target===this)blattZu()"><div class="blatt" id="blatt"></div></div>
+<div class="blatt-ov" id="blattOv" onclick="if(event.target===this){blattZu();if(S&&!DREHT)zeichne();}"><div class="blatt" id="blatt"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="sperre" role="dialog" aria-label="Entsperren"><div class="sp-box" id="spBox"></div></div>
 
@@ -247,10 +273,12 @@ body.hatentwurf { padding-bottom:calc(var(--nh) + 90px); }
 const CFG = Object.assign({ umgebung: "test", worker: "" }, window.APP_CONFIG || {});
 const TEST = CFG.umgebung !== "live";
 const P = "jfu-" + (TEST ? "test" : "live") + "-";       // eigener Speicher je Umgebung
-const APP_STAND = "Grundgerüst 3 · Import";
+const APP_STAND = "Grundgerüst 5 · Kategorien frei und mehrfach";
 const STD_KAT = ["Vorfreude & Verführung", "Spiel & Abenteuer", "Hingabe & Intensität", "Wild & Leidenschaftlich"];
 const KAT_FARBE = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c"];
 const KAT_ZEICHEN = ["💋", "🎲", "🕯️", "🔥"];
+const KAT_FARBEN = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c", "#d2507f", "#4a8fe0", "#2fb3a6", "#b86bd6", "#e07a3a", "#9aa63c", "#7d8597", "#c9a227"];
+const KAT_SYMBOLE = ["💋", "🎲", "🕯️", "🔥", "🌹", "🍓", "🍷", "🛁", "🎭", "🖤", "✨", "🌙", "💎", "🪶", "🎀", "🌶️", "👀", "🌊", "🍑", "⛓️", "🎁", "💌", "🔒", "🌿"];
 const JZ = [["🌸", "Frühling"], ["☀️", "Sommer"], ["🍂", "Herbst"], ["❄️", "Winter"]];
 const BEW = { "1": ["👍", "Gefiel mir"], "0": ["😐", "War OK"], "-1": ["👎", "Nicht nochmal"] };
 const TAG = 864e5, TOP_PAUSE = 42 * TAG, SPERR_MS = 5 * 60 * 1000;
@@ -282,6 +310,18 @@ function jahreszeit() { const m = jetzt().getMonth(); return m >= 2 && m <= 4 ? 
 function datum(ms) { return new Date(ms).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" }); }
 function datumZeit(ms) { return new Date(ms).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
 
+// ================= Kategorien (feste Kennung, beliebig viele) =================
+function stdKategorien() { return STD_KAT.map((n, i) => ({ id: "k" + i, name: n, zeichen: KAT_ZEICHEN[i], farbe: KAT_FARBE[i] })); }
+function katNorm(liste) { return (liste || []).map((k, i) => typeof k === "string" ? { id: "k" + i, name: k, zeichen: KAT_ZEICHEN[i] || "✦", farbe: KAT_FARBE[i] || KAT_FARBEN[i % KAT_FARBEN.length] } : k).filter(k => k && k.id); }
+function katId(v) { return typeof v === "number" ? "k" + v : String(v); }   // alte Aufgaben merkten sich die Position
+function kat(id) { return (S && S.kategorien.find(k => k.id === id)) || { id: id, name: "Ohne Kategorie", zeichen: "✦", farbe: "#7d8597" }; }
+function katsVon(a) { const k = Array.isArray(a.kats) && a.kats.length ? a.kats : (a.kat !== undefined && a.kat !== null ? [katId(a.kat)] : []); return k.map(String); }
+function katsNorm(a) { a.kats = [...new Set(katsVon(a))]; delete a.kat; return a; }   // alte Form (eine Kategorie) → Liste
+function hk(a) { return kat(katsVon(a)[0]); }                                          // Hauptkategorie: Farbe und Symbol der Kachel
+function katNamen(a) { return katsVon(a).map(id => kat(id).name).join(" · "); }
+function hatKat(a, id) { return katsVon(a).indexOf(id) >= 0; }
+function neueKatId() { return "k" + Date.now().toString(36) + zufall(100); }
+
 // ================= Verschlüsselung (PIN -> Paarschlüssel -> Daten) =================
 const b64e = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -304,13 +344,16 @@ async function schluesselEinpacken(pin, obj) {
 
 // ================= Datenstand =================
 function leererStand() {
-  return { v: 1, kategorien: STD_KAT.slice(), aufgaben: [], erlebnisse: [], bew: {}, bewHat: {}, credits: 3, gratis: {}, pause: null, namen: { A: "", B: "" }, stimmung: null, naechsteNr: 1, lokal: { ergebnis: {}, gesehen: {}, tippTop: {}, ops: [], seq: 0 } };
+  return { v: 1, kategorien: stdKategorien(), aufgaben: [], erlebnisse: [], bew: {}, bewHat: {}, credits: 3, gratis: {}, pause: null, namen: { A: "", B: "" }, stimmung: null, naechsteNr: 1, lokal: { ergebnis: {}, gesehen: {}, tippTop: {}, ops: [], seq: 0 } };
 }
 function migrieren() {
   const d = leererStand();
   Object.keys(d).forEach(k => { if (S[k] === undefined) S[k] = d[k]; });
   ["ergebnis", "gesehen", "tippTop"].forEach(k => { if (!S.lokal[k]) S.lokal[k] = {}; });
   if (!Array.isArray(S.lokal.ops)) S.lokal.ops = [];
+  S.erlebnisse.forEach(e => { if (!e.best) e.best = { A: true, B: true }; });   // ältere Einträge gelten als bestätigt
+  S.kategorien = katNorm(S.kategorien); if (!S.kategorien.length) S.kategorien = stdKategorien();
+  S.aufgaben.forEach(katsNorm);
 }
 let spT = null;
 function speichern() { clearTimeout(spT); spT = setTimeout(spJetzt, 250); }
@@ -321,17 +364,21 @@ function simMoeglich(s) { return !online() || !!(GERAET.tok && GERAET.tok[s]); }
 function partnerP() { return ichP() === "A" ? "B" : "A"; }
 function name(p) { return (S && S.namen[p]) || (p === "A" ? "Person A" : "Person B"); }
 function aufgabe(id) { return S.aufgaben.find(a => a.id === id) || null; }
-function erlebnisse(id) { return S.erlebnisse.filter(e => e.aufgabe === id).sort((x, y) => y.am - x.am); }
+// Ein Erlebnis zählt erst, wenn beide es bestätigt haben
+function bestaetigt(e) { return !!(e && e.best && e.best.A && e.best.B); }
+function erlebnisse(id) { return S.erlebnisse.filter(e => e.aufgabe === id && bestaetigt(e)).sort((x, y) => y.am - x.am); }
 function letztesErl(id) { return erlebnisse(id)[0] || null; }
 function bewVon(eid) { return S.bew[eid] || {}; }
 function hat(eid, p) { return !!((S.bewHat[eid] && S.bewHat[eid][p]) || (S.bew[eid] && S.bew[eid][p] !== undefined)); }
 
 // Paar-Status einer Aufgabe nach dem letzten gemeinsamen Erlebnis
 // top = beide 👍, match = einer 👍 und einer 😐, nogo = beide 👎
+// Maßgeblich ist das letzte Erlebnis, das beide bewertet haben (ein neues, noch unbewertetes ändert nichts)
+function bewertetErl(id) { return erlebnisse(id).find(e => { const b = bewVon(e.id); return b.A !== undefined && b.B !== undefined; }) || null; }
 function paarStatus(a) {
-  const e = letztesErl(a.id); if (!e) return null;
+  if (!letztesErl(a.id)) return null;
+  const e = bewertetErl(a.id); if (!e) return "offen";
   const b = bewVon(e.id);
-  if (b.A === undefined || b.B === undefined) return "offen";
   if (b.A === 1 && b.B === 1) return "top";
   if ((b.A === 1 && b.B === 0) || (b.A === 0 && b.B === 1)) return "match";
   if (b.A === -1 && b.B === -1) return "nogo";
@@ -339,7 +386,7 @@ function paarStatus(a) {
 }
 function istTop(a) { return !!a && paarStatus(a) === "top"; }
 function topAnzahl() { return S.aufgaben.filter(istTop).length; }
-function nogoGesperrt(a) { if (paarStatus(a) !== "nogo") return false; const e = letztesErl(a.id); return !(a.reaktiviert && a.reaktiviert > e.am); }
+function nogoGesperrt(a) { if (paarStatus(a) !== "nogo") return false; const e = bewertetErl(a.id); return !(a.reaktiviert && a.reaktiviert > e.am); }
 
 // Rückkehr erlebter Aufgaben: ab 50 % erlebt kommt das älteste Viertel der ruhenden zurück
 function rueckkehr() {
@@ -362,7 +409,7 @@ function verfuegbar(a, inTopKat, rk) {
 }
 function poolIds(kats, top) {
   const rk = rueckkehr();
-  return S.aufgaben.filter(a => (kats.indexOf(a.kat) >= 0 && verfuegbar(a, false, rk)) || (top && istTop(a) && verfuegbar(a, true, rk))).map(a => a.id);
+  return S.aufgaben.filter(a => (katsVon(a).some(k => kats.indexOf(k) >= 0) && verfuegbar(a, false, rk)) || (top && istTop(a) && verfuegbar(a, true, rk))).map(a => a.id);
 }
 // Walzen: 70 % drei verschiedene, 22 % zwei gleiche, 8 % drei gleiche; nur Top-Kategorie = immer drei gleiche
 function ziehen(pool, nurTop) {
@@ -376,7 +423,13 @@ function ziehen(pool, nurTop) {
 }
 
 // Auswahl je Gerät und Person
-function katWahl() { const k = lsGet(P + "kat-" + ichP(), null); const alle = S.kategorien.map((_, i) => i); return Array.isArray(k) ? k.filter(i => i < S.kategorien.length) : alle; }
+function katWahl() {
+  const ids = S.kategorien.map(x => x.id), w = lsGet(P + "kat-" + ichP(), null);
+  if (!w) return ids;
+  const an = (Array.isArray(w) ? w : (w.an || [])).map(katId), bekannt = Array.isArray(w) ? ids : (w.alle || []);
+  return ids.filter(i => an.indexOf(i) >= 0 || bekannt.indexOf(i) < 0);
+}
+function katWahlSetzen(an) { lsSet(P + "kat-" + ichP(), { an: an, alle: S.kategorien.map(x => x.id) }); }
 function topWahl() { return !!lsGet(P + "top-" + ichP(), false) && topAnzahl() >= 5; }
 function pauseAktiv() { return !!(S.pause && S.pause.bis > NOW()); }
 function kosten() { if (S.gratis[ichP()] !== tagKey()) return "gratis"; return S.credits > 0 ? "credit" : "leer"; }
@@ -387,7 +440,7 @@ function kachelHtml(id) {
   const a = id ? aufgabe(id) : null;
   if (!a) return '<div class="kachel rueck"><span>?</span></div>';
   const bild = a.bild || String(a.nr).padStart(3, "0");
-  return '<div class="kachel" style="--k:' + (KAT_FARBE[a.kat] || "#888") + '"><b>' + (KAT_ZEICHEN[a.kat] || "✦") + '</b><small>#' + esc(bild) + '</small>' +
+  return '<div class="kachel" style="--k:' + hk(a).farbe + '"><b>' + hk(a).zeichen + '</b><small>#' + esc(bild) + '</small>' +
     '<img src="bilder/' + encodeURIComponent(bild) + '.webp" alt="" onerror="this.remove()">' + (istTop(a) ? '<em class="stern">🌟</em>' : "") + '</div>';
 }
 function jzHtml(a) { return '<span class="jz">' + JZ.map((j, i) => '<i class="' + (a.jz[i] ? "an" : "") + '" title="' + j[1] + '">' + j[0] + '</i>').join("") + '</span>'; }
@@ -421,8 +474,12 @@ function slotsSeite(m) {
   let h = "";
   const st = S.stimmung;
   if (st && st.von !== ich && S.lokal.gesehen["st-" + ich] !== st.ts) h += '<div class="banner" onclick="stimmungGesehen()"><span style="font-size:1.6rem">💌</span><div>' + esc(st.text) + '<small>' + esc(name(st.von)) + ' · ' + datumZeit(st.ts) + ' · tippen zum Schließen</small></div></div>';
-  h += '<div class="chips">' + S.kategorien.map((k, i) => '<button type="button" class="chip' + (kats.indexOf(i) >= 0 ? " an" : "") + '" style="--k:' + KAT_FARBE[i] + '" onclick="katUmschalten(' + i + ')">' + KAT_ZEICHEN[i] + " " + esc(k) + '</button>').join("") +
-    (topFrei ? '<button type="button" class="chip top' + (top ? " an" : "") + '" onclick="topUmschalten()">🌟 Top-Matches</button>' : "") + '</div>';
+  if (S.erlebnisse.some(e => !bestaetigt(e) && !(e.best && e.best[ich]) && aufgabe(e.aufgabe))) h += '<div class="banner" style="border-color:rgba(212,175,55,.6);background:linear-gradient(135deg,rgba(212,175,55,.2),rgba(120,40,90,.15))" onclick="location.hash=\'#erlebt\'"><span style="font-size:1.6rem">💛</span><div>' + esc(name(partnerP())) + ' sagt, ihr habt etwas erlebt.<small>Tippen zum Bestätigen</small></div></div>';
+  {
+    const gew = S.kategorien.filter(k => kats.indexOf(k.id) >= 0), namen = (top ? ["🌟 Top-Matches"] : []).concat(gew.map(k => k.zeichen + " " + k.name));
+    const txt = gew.length === S.kategorien.length && !top ? "Alle Kategorien" : namen.length ? namen.slice(0, 2).join(", ") + (namen.length > 2 ? " +" + (namen.length - 2) : "") : "Noch nichts gewählt";
+    h += '<button type="button" class="katwahl' + (top ? " top" : "") + '" onclick="katBlatt()"><span class="katwahl-punkte">' + (top ? '<i style="background:var(--gold)"></i>' : "") + gew.slice(0, 8).map(k => '<i style="background:' + k.farbe + '"></i>').join("") + '</span><span class="katwahl-txt">' + esc(txt) + '</span><span class="katwahl-n">' + (gew.length + (top ? 1 : 0)) + '/' + (S.kategorien.length + (topFrei ? 1 : 0)) + ' ▾</span></button>';
+  }
   if (topFrei && !S.lokal.tippTop[ich]) h += '<div class="tipp"><span>🌟 <b>Neu:</b> Eure Top-Matches sind jetzt eine eigene Kategorie. Allein gewählt, entscheiden sich die Walzen für genau eines davon.</span><button type="button" onclick="tippTopWeg()">OK</button></div>';
   h += '<div class="modus"><button type="button" class="an">🤫 Überraschung</button><button type="button" disabled>👀 Gemeinsam <small>bald</small></button></div>';
   const walzen = erg ? erg.walzen : null;
@@ -445,20 +502,22 @@ function optionenHtml(w) {
   const satz = ids.length === 3 ? "Drei Optionen – sucht euch eine aus." : ids.length === 2 ? "Zwei Optionen – ihr habt die Wahl." : "Die Walzen sind sich einig.";
   return '<div class="erg"><p class="erg-satz">' + satz + '</p><div class="optionen n' + ids.length + '">' + ids.map(id => {
     const a = aufgabe(id);
-    return '<button type="button" class="option' + (istTop(a) ? " top" : "") + '" onclick="detail(\'' + id + '\')">' + kachelHtml(id) + '<span>' + esc(S.kategorien[a.kat] || "") + '</span><b>Ansehen ›</b></button>';
+    return '<button type="button" class="option' + (istTop(a) ? " top" : "") + '" onclick="detail(\'' + id + '\')">' + kachelHtml(id) + '<span>' + esc(katNamen(a)) + '</span><b>Ansehen ›</b></button>';
   }).join("") + '</div></div>';
 }
-function katUmschalten(i) {
-  let k = katWahl(); const top = topWahl();
-  if (k.indexOf(i) >= 0) { if (k.length === 1 && !top) { toast("Mindestens eine Kategorie bleibt gewählt."); return; } k = k.filter(x => x !== i); }
-  else k.push(i);
-  lsSet(P + "kat-" + ichP(), k.sort()); haptik(8); zeichne();
+// Auswahl zum Durchscrollen und Anhaken, für beliebig viele Kategorien
+function katBlatt() {
+  const kats = katWahl(), top = topWahl(), topFrei = topAnzahl() >= 5, rk = rueckkehr();
+  const anz = id => S.aufgaben.filter(a => hatKat(a, id) && verfuegbar(a, false, rk)).length;
+  const zeile = (an, punkt, nm, n, aktion) => '<label class="katzeile"><span class="sw"><input type="checkbox"' + (an ? " checked" : "") + ' onchange="' + aktion + '"><i></i></span>' + punkt + '<span class="katname">' + nm + '</span><small>' + n + '</small></label>';
+  blatt('<h3>Was darf es sein?</h3><div class="knopfreihe" style="margin:0 0 10px"><button type="button" class="knopf" onclick="katAlle(true)">Alle</button><button type="button" class="knopf" onclick="katAlle(false)">Keine</button></div><div class="katliste">' +
+    (topFrei ? zeile(top, '<span class="katpunkt" style="background:var(--gold)">🌟</span>', "Top-Matches", S.aufgaben.filter(a => istTop(a) && verfuegbar(a, true, rk)).length, "topUmschalten(this.checked)") : "") +
+    S.kategorien.map(k => zeile(kats.indexOf(k.id) >= 0, '<span class="katpunkt" style="background:' + k.farbe + '">' + k.zeichen + '</span>', esc(k.name), anz(k.id), "katUmschalten('" + k.id + "',this.checked)")).join("") +
+    '</div><p class="hinweis">Die Zahl zeigt, wie viele Aufgaben gerade gezogen werden können.' + (topFrei ? " Top-Matches allein gewählt: Die Walzen entscheiden sich für genau eines." : "") + '</p><button type="button" class="knopf gold breit" onclick="blattZu();zeichne()">Fertig</button>');
 }
-function topUmschalten() {
-  const an = topWahl();
-  if (an && !katWahl().length) { toast("Mindestens eine Kategorie bleibt gewählt."); return; }
-  lsSet(P + "top-" + ichP(), !an); haptik(8); zeichne();
-}
+function katUmschalten(id, an) { let k = katWahl().filter(x => x !== id); if (an) k.push(id); katWahlSetzen(k); haptik(8); }
+function topUmschalten(an) { lsSet(P + "top-" + ichP(), !!an); haptik(8); }
+function katAlle(an) { katWahlSetzen(an ? S.kategorien.map(k => k.id) : []); if (!an) lsSet(P + "top-" + ichP(), false); katBlatt(); }
 function tippTopWeg() { S.lokal.tippTop[ichP()] = true; speichern(); zeichne(); }
 function stimmungGesehen() { S.lokal.gesehen["st-" + ichP()] = S.stimmung.ts; speichern(); zeichne(); }
 
@@ -466,6 +525,7 @@ async function drehen() {
   if (DREHT || pauseAktiv()) return;
   const ich = ichP(), kats = katWahl(), top = topWahl(), nurTop = top && !kats.length;
   const pool = poolIds(kats, top);
+  if (!kats.length && !top) { katBlatt(); toast("Wählt oben mindestens eine Kategorie."); return; }
   if (!pool.length) { toast(S.aufgaben.length ? "Für diese Auswahl ist gerade nichts dabei. Wählt eine weitere Kategorie dazu." : "Es gibt noch keine Aufgaben. Legt welche unter „Aufgaben“ an."); return; }
   if (online()) {
     // Credits werden beim Worker in einem Schritt abgebucht (gemeinsamer Topf)
@@ -522,25 +582,49 @@ function animiere(w) {
 function detail(id) {
   const a = aufgabe(id); if (!a) return;
   const st = paarStatus(a), wieder = S.erlebnisse.some(e => e.aufgabe === id && e.wieder && (e.wieder.A || e.wieder.B));
+  const anzahl = erlebnisse(id).length, offen = S.erlebnisse.find(e => e.aufgabe === id && !bestaetigt(e));
   blatt('<div class="gross">' + kachelHtml(id) + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center">' +
-    '<span class="pille">' + KAT_ZEICHEN[a.kat] + " " + esc(S.kategorien[a.kat] || "") + '</span>' + jzHtml(a) +
+    katsVon(a).map(id => '<span class="pille" style="background:' + kat(id).farbe + '33">' + kat(id).zeichen + " " + esc(kat(id).name) + '</span>').join("") + jzHtml(a) +
     (st === "top" ? '<span class="badge top">🌟 Top-Match</span>' : st === "match" ? '<span class="badge match">💛 Match</span>' : "") + (wieder ? '<span class="pille">♥ will ich wieder</span>' : "") + '</div>' +
     '<div class="aufgabentext">' + esc(a.text) + '</div>' +
-    '<button type="button" class="knopf gold breit" onclick="erlebtMarkieren(\'' + id + '\')">✓ Haben wir erlebt</button>' +
-    '<button type="button" class="knopf breit" onclick="blattZu()">Schließen</button>');
+    (anzahl ? '<p class="hinweis" style="text-align:center">' + (anzahl === 1 ? "Schon einmal erlebt" : "Schon " + anzahl + "× erlebt") + ' · zuletzt ' + datum(erlebnisse(id)[0].am) + '</p>' : "") +
+    (offen ? (offen.best && offen.best[ichP()] ? '<button type="button" class="knopf breit" disabled>' + esc(name(partnerP())) + ' bestätigt noch</button>' : '<button type="button" class="knopf gold breit" onclick="blattZu();bestaetigen(\'' + offen.id + '\')">✓ Stimmt, haben wir erlebt</button>')
+      : '<button type="button" class="knopf gold breit" onclick="erlebtMarkieren(\'' + id + '\')">' + (anzahl ? "✓ Haben wir nochmal erlebt" : "✓ Haben wir erlebt") + '</button>') +
+    '<div class="knopfreihe"><button type="button" class="knopf" style="flex:1" onclick="bearbeiten(\'' + id + '\')">✎ Bearbeiten</button><button type="button" class="knopf" style="flex:1" onclick="blattZu()">Schließen</button></div>');
 }
 function erlebtMarkieren(id) {
-  const ich = ichP();
-  const e = { id: "e" + Date.now().toString(36) + zufall(1000), aufgabe: id, am: NOW(), von: ich, wieder: {} };
+  const ich = ichP(), pa = partnerP();
+  const offen = S.erlebnisse.find(e => e.aufgabe === id && !bestaetigt(e));
+  if (offen) { if (offen.best && offen.best[ich]) { blattZu(); toast(name(pa) + " bestätigt noch."); } else { blattZu(); bestaetigen(offen.id); } return; }
+  const e = { id: "e" + Date.now().toString(36) + zufall(1000), aufgabe: id, am: NOW(), von: ich, wieder: {}, best: {} };
+  e.best[ich] = true;
   S.erlebnisse.push(e);
   const erg = S.lokal.ergebnis[ich]; if (erg && erg.walzen.indexOf(id) >= 0) delete S.lokal.ergebnis[ich];
   speichern(); haptik(20);
   if (online()) recSenden("e", e.id, { aufgabe: id, am: e.am }, 0);
-  bewertenBlatt(e.id, true);
+  blatt('<p style="text-align:center;margin:0 0 6px;color:var(--gold2);font-size:1.4rem">Schön! 💛</p><p style="text-align:center;line-height:1.6">Sobald ' + esc(name(pa)) + ' das auch bestätigt, könnt ihr bewerten, und ihr habt wieder einen Gratis-Dreh.</p>' +
+    (TEST && simMoeglich(pa) ? '<p class="hinweis" style="text-align:center">Im TEST: über das orange Band die Ansicht wechseln und unter „Erlebt“ bestätigen.</p>' : "") +
+    '<button type="button" class="knopf gold breit" onclick="blattZu();zeichne()">Schön</button>');
+}
+async function bestaetigen(eid) {
+  const e = S.erlebnisse.find(x => x.id === eid); if (!e) return;
+  e.best = e.best || {};
+  if (online()) {
+    try { const r = await api("bestaetigen", { eid: eid }); e.best = r.best || e.best; if (r.gratis) S.gratis = r.gratis; }
+    catch (x) { toast(x.status ? x.message : "Zum Bestätigen braucht ihr kurz Internet.", true); return; }
+  } else { e.best[ichP()] = true; if (bestaetigt(e)) S.gratis = {}; }
+  speichern(); haptik(20); zeichne();
+  if (bestaetigt(e)) { toast("Bestätigt ✓ Ihr habt wieder einen Gratis-Dreh."); setTimeout(() => bewertenBlatt(eid, true), 450); }
+}
+async function nichtErlebt(eid) {
+  if (!confirm("Diesen Eintrag entfernen?")) return;
+  if (online()) { try { await api("erlebtNein", { eid: eid }); } catch (x) { toast(x.status ? x.message : "Gerade nicht möglich, bitte gleich noch einmal.", true); return; } }
+  S.erlebnisse = S.erlebnisse.filter(x => x.id !== eid); speichern(); zeichne(); toast("Entfernt.");
 }
 function bewertenBlatt(eid, frisch) {
   const e = S.erlebnisse.find(x => x.id === eid); if (!e) return;
+  if (!bestaetigt(e)) { toast("Bewerten geht, sobald ihr beide bestätigt habt."); return; }
   const a = aufgabe(e.aufgabe), ich = ichP(), b = bewVon(eid);
   blatt((frisch ? '<p style="text-align:center;margin:0 0 6px;color:var(--gold2)">Schön! 💛</p>' : "") +
     '<h3 style="text-align:center">Wie war\'s für dich?</h3>' +
@@ -602,13 +686,23 @@ async function belohnen(eid, ohne) {
 function erlebtSeite(m) {
   const ich = ichP(), pa = partnerP();
   let h = '<h2>Unsere Momente</h2><p class="unter">Was ihr zusammen erlebt habt.</p>';
-  const liste = S.erlebnisse.slice().sort((x, y) => y.am - x.am);
-  if (!liste.length) { m.innerHTML = h + '<p class="leer">Hier sammeln sich eure Momente, ganz von selbst.</p>'; return; }
+  const offen = S.erlebnisse.filter(e => !bestaetigt(e) && aufgabe(e.aufgabe)).sort((x, y) => y.am - x.am);
+  if (offen.length) h += '<div class="karte"><h3>Gerade erlebt</h3>' + offen.map(e => {
+    const a = aufgabe(e.aufgabe), meins = e.best && e.best[ich];
+    return '<div class="zeile" style="cursor:default"><div class="mini">' + kachelHtml(a.id) + '</div><div class="rumpf"><div class="meta">' + datum(e.am) + '</div><div class="txt">' + esc(a.text) + '</div>' +
+      (meins ? '<div class="bewzeile"><span class="partner">' + esc(name(pa)) + ' bestätigt noch.</span><button type="button" class="link" onclick="nichtErlebt(\'' + e.id + '\')">zurücknehmen</button></div>'
+        : '<div class="bewzeile"><span class="du">' + esc(name(e.von)) + ' sagt: Das habt ihr erlebt.</span></div><div class="knopfreihe"><button type="button" class="knopf gold" onclick="bestaetigen(\'' + e.id + '\')">✓ Stimmt</button><button type="button" class="knopf" onclick="nichtErlebt(\'' + e.id + '\')">Noch nicht</button></div>') +
+      '</div></div>';
+  }).join("") + '</div>';
+  const zaehler = {}, letzte = {};
+  S.erlebnisse.filter(bestaetigt).forEach(e => { zaehler[e.aufgabe] = (zaehler[e.aufgabe] || 0) + 1; if (!letzte[e.aufgabe] || letzte[e.aufgabe].am < e.am) letzte[e.aufgabe] = e; });
+  const liste = Object.values(letzte).sort((x, y) => y.am - x.am);
+  if (!liste.length) { m.innerHTML = h + (offen.length ? "" : '<p class="leer">Hier sammeln sich eure Momente, ganz von selbst.</p>'); return; }
   h += liste.map(e => {
     const a = aufgabe(e.aufgabe); if (!a) return "";
     const b = bewVon(e.id), du = b[ich], er = b[pa], beide = du !== undefined && er !== undefined;
-    const st = beide ? (du === 1 && er === 1 ? '<span class="badge top">🌟 Top-Match</span>' : (du + er === 1 && du >= 0 && er >= 0) ? '<span class="badge match">💛 Match</span>' : "") : "";
-    return '<div class="zeile' + (beide && du === 1 && er === 1 ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="mini">' + kachelHtml(a.id) + '</div><div class="rumpf"><div class="meta">' + datum(e.am) + ' · ' + esc(S.kategorien[a.kat] || "") + " " + st + '</div><div class="txt">' + esc(a.text) + '</div>' +
+    const ps = paarStatus(a), st = ps === "top" ? '<span class="badge top">🌟 Top-Match</span>' : ps === "match" ? '<span class="badge match">💛 Match</span>' : "";
+    return '<div class="zeile' + (ps === "top" ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="mini">' + kachelHtml(a.id) + '</div><div class="rumpf"><div class="meta">' + datum(e.am) + (zaehler[a.id] > 1 ? ' · ' + zaehler[a.id] + '× erlebt' : "") + ' · ' + esc(katNamen(a)) + " " + st + '</div><div class="txt">' + esc(a.text) + '</div>' +
       '<div class="bewzeile"><span class="du">Du: ' + (du !== undefined ? BEW[du][0] + ' <button type="button" class="link" onclick="event.stopPropagation();bewertenBlatt(\'' + e.id + '\')">ändern</button>' : '<button type="button" class="link" onclick="event.stopPropagation();bewertenBlatt(\'' + e.id + '\')">Wie war\'s?</button>') + '</span>' +
       (beide ? '<span class="partner">' + esc(name(pa)) + ': ' + BEW[er][0] + '</span>' : hat(e.id, pa) ? '<span class="partner">✓ ' + esc(name(pa)) + ' hat bewertet</span>' : "") +
       (e.wieder && (e.wieder[ich] || (beide && e.wieder[pa])) ? '<span class="partner">♥</span>' : "") + '</div></div></div>';
@@ -617,16 +711,17 @@ function erlebtSeite(m) {
 }
 
 // ---------- Matches ----------
-let MF = -1;
+let MF = "";
+function katFilterHtml(wert, name) { return '<select class="katfilter" onchange="' + name + '=this.value;zeichne()"><option value="">Alle Kategorien</option>' + S.kategorien.map(k => '<option value="' + k.id + '"' + (wert === k.id ? " selected" : "") + '>' + k.zeichen + " " + esc(k.name) + '</option>').join("") + '</select>'; }
 function matchesSeite(m) {
-  const top = S.aufgaben.filter(a => paarStatus(a) === "top" && (MF < 0 || a.kat === MF));
-  const mat = S.aufgaben.filter(a => paarStatus(a) === "match" && (MF < 0 || a.kat === MF));
+  const top = S.aufgaben.filter(a => paarStatus(a) === "top" && (!MF || hatKat(a, MF)));
+  const mat = S.aufgaben.filter(a => paarStatus(a) === "match" && (!MF || hatKat(a, MF)));
   let h = '<h2>Eure Matches</h2><p class="unter">🌟 Top-Match: beide 👍 · 💛 Match: 👍 und 😐</p>';
-  h += '<div class="chips"><button type="button" class="chip' + (MF < 0 ? " an" : "") + '" style="--k:var(--gold)" onclick="MF=-1;zeichne()">Alle</button>' + S.kategorien.map((k, i) => '<button type="button" class="chip' + (MF === i ? " an" : "") + '" style="--k:' + KAT_FARBE[i] + '" onclick="MF=' + i + ';zeichne()">' + KAT_ZEICHEN[i] + " " + esc(k) + '</button>').join("") + '</div>';
+  h += katFilterHtml(MF, "MF");
   const zeile = (a, gold) => {
     const w = S.erlebnisse.filter(e => e.aufgabe === a.id && e.wieder).reduce((o, e) => { if (e.wieder.A) o.A = 1; if (e.wieder.B) o.B = 1; return o; }, {});
     const wn = Object.keys(w).map(name).join(" & ");
-    return '<div class="zeile' + (gold ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="mini">' + kachelHtml(a.id) + '</div><div class="rumpf"><div class="txt">' + esc(a.text) + '</div><div class="meta">' + esc(S.kategorien[a.kat] || "") + ' · zuletzt ' + datum(letztesErl(a.id).am) + (wn ? ' · ♥ will ich wieder: ' + esc(wn) : "") + '</div></div></div>';
+    return '<div class="zeile' + (gold ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="mini">' + kachelHtml(a.id) + '</div><div class="rumpf"><div class="txt">' + esc(a.text) + '</div><div class="meta">' + esc(katNamen(a)) + ' · zuletzt ' + datum(letztesErl(a.id).am) + (wn ? ' · ♥ will ich wieder: ' + esc(wn) : "") + '</div></div></div>';
   };
   if (!top.length && !mat.length) { m.innerHTML = h + '<p class="leer">Noch keine Matches. Das kommt ganz von selbst.</p>'; return; }
   if (top.length) h += '<div class="karte"><h3>🌟 Top-Matches · ' + top.length + '</h3>' + top.map(a => zeile(a, true)).join("") + '</div>';
@@ -636,7 +731,7 @@ function matchesSeite(m) {
 }
 
 // ---------- Aufgaben (mit Entwürfen, gespeichert wird für beide gemeinsam) ----------
-let AF = -1, ENTWURF = {};
+let AF = "", ENTWURF = {};
 function aktuelleAufgaben() {
   const liste = S.aufgaben.map(a => ENTWURF[a.id] || a);
   Object.keys(ENTWURF).forEach(id => { if (!aufgabe(id)) liste.push(ENTWURF[id]); });
@@ -652,19 +747,19 @@ function statusPille(a) {
   return verfuegbar(a, false) ? '<span class="pille bereit">bereit</span>' : '<span class="pille aus">ruht gerade</span>';
 }
 function aufgabenSeite(m) {
-  const alle = aktuelleAufgaben(), liste = alle.filter(a => AF < 0 || a.kat === AF).sort((x, y) => x.nr - y.nr);
+  const alle = aktuelleAufgaben(), liste = alle.filter(a => !AF || hatKat(a, AF)).sort((x, y) => x.nr - y.nr);
   let h = '<h2>Eure Aufgaben</h2><p class="unter">' + alle.length + ' Aufgaben · beide können ändern und ergänzen</p>';
   h += '<button type="button" class="knopf gold breit" style="margin:0 0 12px" onclick="neueAufgabe()">＋ Neue Aufgabe</button>';
-  h += '<div class="chips"><button type="button" class="chip' + (AF < 0 ? " an" : "") + '" style="--k:var(--gold)" onclick="AF=-1;zeichne()">Alle</button>' + S.kategorien.map((k, i) => '<button type="button" class="chip' + (AF === i ? " an" : "") + '" style="--k:' + KAT_FARBE[i] + '" onclick="AF=' + i + ';zeichne()">' + KAT_ZEICHEN[i] + " " + esc(k) + '</button>').join("") + '</div>';
+  h += katFilterHtml(AF, "AF");
   if (!liste.length) h += '<p class="leer">' + (alle.length ? "In dieser Kategorie gibt es noch keine Aufgaben." : "Noch keine Aufgaben. Legt die erste an" + (TEST ? " oder ladet in den TEST-Werkzeugen Beispiele." : ".")) + '</p>';
   h += liste.map(a => '<div class="zeile' + (ENTWURF[a.id] ? " geaendert" : "") + '" onclick="bearbeiten(\'' + a.id + '\')"><div class="mini">' + kachelHtmlEntwurf(a) + '</div><div class="rumpf"><div class="txt">' + (esc(a.text) || "<i>(noch ohne Text)</i>") + '</div><div class="meta">#' + String(a.nr).padStart(3, "0") + " " + jzHtml(a) + statusPille(a) + '</div></div></div>').join("");
   m.innerHTML = h;
 }
-function kachelHtmlEntwurf(a) { return aufgabe(a.id) ? kachelHtml(a.id) : '<div class="kachel" style="--k:' + KAT_FARBE[a.kat] + '"><b>' + KAT_ZEICHEN[a.kat] + '</b><small>neu</small></div>'; }
+function kachelHtmlEntwurf(a) { return aufgabe(a.id) ? kachelHtml(a.id) : '<div class="kachel" style="--k:' + hk(a).farbe + '"><b>' + hk(a).zeichen + '</b><small>neu</small></div>'; }
 function neueAufgabe() {
   const nr = S.naechsteNr++; speichern();
   const id = "a" + String(nr).padStart(3, "0") + Date.now().toString(36).slice(-3);
-  ENTWURF[id] = { id: id, nr: nr, text: "", kat: AF >= 0 ? AF : 0, jz: [1, 1, 1, 1], bild: String(nr).padStart(3, "0"), pausiert: false, v: 0 };
+  ENTWURF[id] = { id: id, nr: nr, text: "", kats: [AF || S.kategorien[0].id], jz: [1, 1, 1, 1], bild: String(nr).padStart(3, "0"), pausiert: false, v: 0 };
   bearbeiten(id);
 }
 function bearbeiten(id) {
@@ -672,7 +767,7 @@ function bearbeiten(id) {
   const d = ENTWURF[id], neu = !aufgabe(id);
   blatt('<h3>' + (neu ? "Neue Aufgabe" : "Aufgabe #" + String(d.nr).padStart(3, "0")) + '</h3>' +
     '<label class="feld">Text</label><textarea id="edText" oninput="ENTWURF[\'' + id + '\'].text=this.value" placeholder="Was erwartet euch?">' + esc(d.text) + '</textarea>' +
-    '<label class="feld">Kategorie</label><select onchange="ENTWURF[\'' + id + '\'].kat=Number(this.value)">' + S.kategorien.map((k, i) => '<option value="' + i + '"' + (d.kat === i ? " selected" : "") + '>' + KAT_ZEICHEN[i] + " " + esc(k) + '</option>').join("") + '</select>' +
+    '<label class="feld">Kategorien (eine oder mehrere, die erste bestimmt Farbe und Symbol)</label><div class="katwahl-edit" id="edKats">' + katChipsHtml(id) + '</div>' +
     '<label class="feld">Jahreszeiten (wird nur in den markierten gezogen)</label><div class="jzwahl" id="jzwahl">' + JZ.map((j, i) => '<button type="button" class="' + (d.jz[i] ? "an" : "") + '" onclick="jzUmschalten(\'' + id + '\',' + i + ',this)">' + j[0] + '<br>' + j[1] + '</button>').join("") + '</div>' +
     '<label class="feld">Bild-Nummer (Datei bilder/NUMMER.webp)</label><input type="text" inputmode="numeric" value="' + esc(d.bild) + '" oninput="ENTWURF[\'' + id + '\'].bild=this.value.trim()">' +
     '<label class="schalter"><span class="sw"><input type="checkbox"' + (d.pausiert ? " checked" : "") + ' onchange="ENTWURF[\'' + id + '\'].pausiert=this.checked"><i></i></span> Pausieren (wird vorerst nicht gezogen)</label>' +
@@ -681,10 +776,19 @@ function bearbeiten(id) {
     (neu ? '<button type="button" class="knopf breit" onclick="delete ENTWURF[\'' + id + '\'];blattZu();zeichne()">Verwerfen</button>' : '<button type="button" class="knopf breit" onclick="ENTWURF[\'' + id + '\']._loeschen=true;blattZu();zeichne()">Aufgabe löschen</button>') +
     '<p class="hinweis">Änderungen werden erst mit „Änderungen für alle speichern“ übernommen.</p>');
 }
+function katChipsHtml(id) {
+  const d = ENTWURF[id], k = katsVon(d);
+  return S.kategorien.map(x => '<button type="button" class="chip' + (k.indexOf(x.id) >= 0 ? " an" : "") + '" style="--k:' + x.farbe + '" onclick="katChip(\'' + id + '\',\'' + x.id + '\')">' + x.zeichen + " " + esc(x.name) + (k[0] === x.id && k.length > 1 ? " ★" : "") + '</button>').join("");
+}
+function katChip(id, kid) {
+  const d = ENTWURF[id]; let k = katsVon(d);
+  if (k.indexOf(kid) >= 0) { if (k.length === 1) { toast("Mindestens eine Kategorie bleibt."); return; } k = k.filter(x => x !== kid); } else k.push(kid);
+  d.kats = k; delete d.kat; $("edKats").innerHTML = katChipsHtml(id);
+}
 function jzUmschalten(id, i, el) { const d = ENTWURF[id]; d.jz[i] = d.jz[i] ? 0 : 1; el.classList.toggle("an", !!d.jz[i]); }
 function entwurfFertig(id) {
   const d = ENTWURF[id], a = aufgabe(id);
-  if (a) { const sauber = o => JSON.stringify({ t: o.text, k: o.kat, j: o.jz, b: o.bild, p: !!o.pausiert, r: o.reaktiviert || 0 }); if (sauber(a) === sauber(d)) delete ENTWURF[id]; }
+  if (a) { const sauber = o => JSON.stringify({ t: o.text, k: katsVon(o), j: o.jz, b: o.bild, p: !!o.pausiert, r: o.reaktiviert || 0 }); if (sauber(a) === sauber(d)) delete ENTWURF[id]; }
   blattZu(); zeichne();
 }
 function entwurfLeiste() {
@@ -694,7 +798,7 @@ function entwurfLeiste() {
   $("entwurfKnopf").textContent = "Änderungen für alle speichern (" + n + ")";
 }
 function entwurfVerwerfen() { if (!confirm("Alle noch nicht gespeicherten Änderungen verwerfen?")) return; ENTWURF = {}; zeichne(); }
-function aufgabeInhalt(a) { return { nr: a.nr, text: a.text, kat: a.kat, jz: a.jz, bild: a.bild, pausiert: !!a.pausiert, reaktiviert: a.reaktiviert || 0 }; }
+function aufgabeInhalt(a) { return { nr: a.nr, text: a.text, kats: katsVon(a), jz: a.jz, bild: a.bild, pausiert: !!a.pausiert, reaktiviert: a.reaktiviert || 0 }; }
 let SPEICHERT = false;
 async function alleSpeichern() {
   if (SPEICHERT) return; SPEICHERT = true;
@@ -733,7 +837,7 @@ async function schreibAntwort(r) {
     const mein = aufgabe(cur.id);
     if (cur.del) { if (mein) ENTWURF[cur.id] = Object.assign({}, mein, { v: cur.v }); S.aufgaben = S.aufgaben.filter(a => a.id !== cur.id); n++; continue; }
     try {
-      const d = await aesDec(SCHLUESSEL, cur.enc), fremd = Object.assign({ jz: [1, 1, 1, 1] }, d, { id: cur.id, v: cur.v, von: cur.von, geaendert: cur.t });
+      const d = await aesDec(SCHLUESSEL, cur.enc), fremd = Object.assign({ jz: [1, 1, 1, 1] }, d, { id: cur.id, v: cur.v, von: cur.von, geaendert: cur.t }); katsNorm(fremd);
       if (mein) ENTWURF[cur.id] = Object.assign({}, mein, { v: cur.v });
       const i = S.aufgaben.findIndex(a => a.id === cur.id); if (i >= 0) S.aufgaben[i] = fremd; else S.aufgaben.push(fremd);
       n++;
@@ -783,15 +887,13 @@ function kSenden() { if (!online()) return; aesEnc(SCHLUESSEL, { kategorien: S.k
 // ---------- Einstellungen ----------
 function einstellungenSeite(m) {
   const ich = ichP(), pa = partnerP(), pp = lsGet(P + "push-" + ich, {});
-  const PUSH = [["bewertet", "Partner hat bewertet"], ["match", "Neues Match"], ["zieht", "Partner zieht gerade (gemeinsamer Modus)"], ["neu", "Neue Aufgabe hinzugefügt"], ["stimmung", "In Stimmung"], ["pause", "Heute nicht"]];
+  const PUSH = [["erlebt", "Erlebnis bestätigen"], ["bewertet", "Partner hat bewertet"], ["match", "Neues Match"], ["zieht", "Partner zieht gerade (gemeinsamer Modus)"], ["neu", "Neue Aufgabe hinzugefügt"], ["stimmung", "In Stimmung"], ["pause", "Heute nicht"]];
   let h = '<h2>Einstellungen</h2><p class="unter">' + APP_STAND + (TEST ? " · TEST" : "") + '</p>';
   h += '<div class="karte"><h3>Namen</h3><p class="hinweis" style="margin:0">Nur Spitznamen, sie werden verschlüsselt gespeichert.</p>' +
     '<label class="feld">Du</label><input type="text" id="nameIch" value="' + esc(S.namen[ich]) + '" placeholder="' + (ich === "A" ? "Person A" : "Person B") + '">' +
     '<label class="feld">Dein Partner / deine Partnerin</label><input type="text" id="namePa" value="' + esc(S.namen[pa]) + '" placeholder="' + (pa === "A" ? "Person A" : "Person B") + '">' +
     '<button type="button" class="knopf breit" onclick="namenSpeichern()">Namen speichern</button></div>';
-  h += '<div class="karte"><h3>Kategorien</h3>' + S.kategorien.map((k, i) => '<label class="feld">' + KAT_ZEICHEN[i] + ' Kategorie ' + (i + 1) + '</label><input type="text" class="katfeld" value="' + esc(k) + '">').join("") +
-    '<div class="knopfreihe">' + (S.kategorien.length < 4 ? '<button type="button" class="knopf" onclick="katPlus()">＋ 4. Kategorie</button>' : '<button type="button" class="knopf" onclick="katMinus()">4. Kategorie entfernen</button>') + '</div>' +
-    '<button type="button" class="knopf gold breit" onclick="katSpeichern()">Kategorien für alle speichern</button></div>';
+  h += katKarte();
   if (online()) h += '<div class="karte"><h3>Kopplung</h3><p style="margin:0 0 6px">' + (S.lokal.gekoppelt ? "✓ Ihr seid beide gekoppelt." : "Das zweite Gerät ist noch nicht gekoppelt.") + '</p><button type="button" class="knopf breit" onclick="einladen()">' + (S.lokal.gekoppelt ? "Neues Gerät für " + esc(name(pa)) + " koppeln" : "Gerät von " + esc(name(pa)) + " koppeln") + '</button>' +
     '<p class="hinweis">Stand: ' + (S.lokal.syncT ? "abgeglichen " + datumZeit(S.lokal.syncT) : "noch nicht abgeglichen") + (S.lokal.ops.length ? " · " + S.lokal.ops.length + " warten auf Internet" : "") + '</p></div>';
   const pushAn = !!lsGet(P + "pushan", false), standalone = !!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone);
@@ -816,9 +918,61 @@ function einstellungenSeite(m) {
   m.innerHTML = h;
 }
 function namenSpeichern() { S.namen[ichP()] = $("nameIch").value.trim().slice(0, 30); S.namen[partnerP()] = $("namePa").value.trim().slice(0, 30); speichern(); zeichne(); toast("Namen gespeichert ✓"); kSenden(); }
-function katSpeichern() { const f = [...document.querySelectorAll(".katfeld")].map(i => i.value.trim()); if (f.some(x => !x)) { toast("Jede Kategorie braucht einen Namen.", true); return; } S.kategorien = f.slice(0, 4); speichern(); zeichne(); toast("Kategorien gespeichert ✓"); kSenden(); }
-function katPlus() { S.kategorien.push("Neue Kategorie"); speichern(); zeichne(); kSenden(); }
-function katMinus() { if (S.aufgaben.some(a => a.kat === 3)) { toast("In der 4. Kategorie gibt es noch Aufgaben. Bitte zuerst umsortieren.", true); return; } if (!confirm("Die 4. Kategorie entfernen?")) return; S.kategorien = S.kategorien.slice(0, 3); speichern(); zeichne(); kSenden(); }
+// ---- Kategorien verwalten (Entwurf KE, gespeichert wird für beide) ----
+let KE = null;
+function katEntwurf() { if (!KE) KE = JSON.parse(JSON.stringify(S.kategorien)); return KE; }
+function katKarte() {
+  const liste = KE || S.kategorien, anz = id => S.aufgaben.filter(a => hatKat(a, id)).length, aktiv = liste.filter(k => !k._weg);
+  return '<div class="karte" id="katKarte"><h3>Kategorien</h3><p class="hinweis" style="margin:0 0 8px">Beliebig viele. Tippe auf das Symbol, um Symbol und Farbe zu ändern.</p>' + liste.map((k, i) => {
+    if (k._weg) return '<div class="katedit weg"><div class="katedit-kopf"><span class="katpunkt" style="background:' + k.farbe + '">' + k.zeichen + '</span><s style="flex:1">' + esc(k.name) + '</s><button type="button" class="link" onclick="katRueck(' + i + ')">doch behalten</button></div>' +
+      (anz(k.id) ? '<label class="feld">' + anz(k.id) + ' Aufgaben verschieben nach</label><select onchange="KE[' + i + '].ziel=this.value">' + aktiv.map(x => '<option value="' + x.id + '"' + (k.ziel === x.id ? " selected" : "") + '>' + x.zeichen + " " + esc(x.name) + '</option>').join("") + '</select>' : "") + '</div>';
+    return '<div class="katedit"><div class="katedit-kopf"><button type="button" class="katpunkt gross" style="background:' + k.farbe + '" onclick="katSymbolBlatt(' + i + ')" aria-label="Symbol und Farbe">' + k.zeichen + '</button>' +
+      '<input type="text" value="' + esc(k.name) + '" maxlength="40" oninput="katEntwurf()[' + i + '].name=this.value">' +
+      '<button type="button" class="rund klein" onclick="katSchieben(' + i + ',-1)"' + (i === 0 ? " disabled" : "") + ' aria-label="nach oben">↑</button><button type="button" class="rund klein" onclick="katSchieben(' + i + ',1)"' + (i === liste.length - 1 ? " disabled" : "") + ' aria-label="nach unten">↓</button><button type="button" class="rund klein" onclick="katWeg(' + i + ')" aria-label="löschen">✕</button></div>' +
+      '<small class="hinweis" style="margin-left:52px">' + anz(k.id) + (anz(k.id) === 1 ? " Aufgabe" : " Aufgaben") + '</small></div>';
+  }).join("") + '<button type="button" class="knopf breit" onclick="katNeu()">＋ Neue Kategorie</button>' +
+    '<div class="knopfreihe"><button type="button" class="knopf" onclick="KE=null;katKarteNeu()">Verwerfen</button><button type="button" class="knopf gold" style="flex:1" onclick="katSpeichern()">Kategorien für alle speichern</button></div></div>';
+}
+function katKarteNeu() { const c = $("katKarte"); if (c) c.outerHTML = katKarte(); }
+function katSchieben(i, d) { const L = katEntwurf(), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; katKarteNeu(); }
+function katWeg(i) {
+  const L = katEntwurf(), k = L[i];
+  if (L.filter(x => !x._weg).length <= 1) { toast("Mindestens eine Kategorie braucht es.", true); return; }
+  if (!S.kategorien.some(x => x.id === k.id)) L.splice(i, 1);
+  else { k._weg = true; k.ziel = L.find(x => !x._weg && x.id !== k.id).id; }
+  katKarteNeu();
+}
+function katRueck(i) { const k = katEntwurf()[i]; delete k._weg; delete k.ziel; katKarteNeu(); }
+function katNeu() {
+  const L = katEntwurf(), n = L.length;
+  const frei = (liste, feld) => liste.find(x => !L.some(k => k[feld] === x)) || liste[n % liste.length];   // noch unbenutztes Symbol und Farbe
+  L.push({ id: neueKatId(), name: "", zeichen: frei(KAT_SYMBOLE, "zeichen"), farbe: frei(KAT_FARBEN, "farbe") });
+  katKarteNeu();
+  setTimeout(() => { const f = document.querySelectorAll("#katKarte .katedit:not(.weg) input"); if (f.length) { f[f.length - 1].placeholder = "Name der Kategorie"; f[f.length - 1].focus(); } }, 50);
+}
+function katSymbolBlatt(i) {
+  const k = katEntwurf()[i];
+  blatt('<h3><span class="katpunkt gross" style="background:' + k.farbe + ';display:inline-grid;vertical-align:middle;margin-right:8px">' + k.zeichen + '</span>' + esc(k.name || "Neue Kategorie") + '</h3>' +
+    '<label class="feld">Symbol</label><div class="symbolraster">' + KAT_SYMBOLE.map(z => '<button type="button" class="' + (z === k.zeichen ? "an" : "") + '" onclick="katEntwurf()[' + i + '].zeichen=\'' + z + '\';katSymbolBlatt(' + i + ')">' + z + '</button>').join("") + '</div>' +
+    '<label class="feld">Farbe</label><div class="farbraster">' + KAT_FARBEN.map(f => '<button type="button" class="' + (f === k.farbe ? "an" : "") + '" style="background:' + f + '" onclick="katEntwurf()[' + i + '].farbe=\'' + f + '\';katSymbolBlatt(' + i + ')" aria-label="Farbe"></button>').join("") + '</div>' +
+    '<button type="button" class="knopf gold breit" onclick="blattZu();katKarteNeu()">Fertig</button>');
+}
+async function katSpeichern() {
+  const L = katEntwurf();
+  if (L.some(k => !k._weg && !String(k.name || "").trim())) { toast("Jede Kategorie braucht einen Namen.", true); return; }
+  const bleiben = L.filter(k => !k._weg).map(k => ({ id: k.id, name: k.name.trim().slice(0, 40), zeichen: k.zeichen, farbe: k.farbe }));
+  const umzug = {}; L.filter(k => k._weg).forEach(k => { umzug[k.id] = k.ziel || bleiben[0].id; });
+  const umsetzen = a => { const alt = katsVon(a); if (!alt.some(k => umzug[k])) return false; a.kats = [...new Set(alt.map(k => umzug[k] || k))]; delete a.kat; return true; };
+  const verschoben = S.aufgaben.filter(umsetzen);
+  Object.values(ENTWURF).forEach(umsetzen);
+  S.kategorien = bleiben; KE = null; speichern(); zeichne();
+  toast("Kategorien gespeichert ✓" + (verschoben.length ? " · " + verschoben.length + " Aufgaben verschoben" : ""));
+  if (!online()) return;
+  const recs = [{ typ: "k", id: "paar", enc: await aesEnc(SCHLUESSEL, { kategorien: S.kategorien, namen: S.namen }) }];
+  for (const a of verschoben) recs.push({ typ: "a", id: a.id, basis: a.v || 0, enc: await aesEnc(SCHLUESSEL, aufgabeInhalt(a)) });
+  try { await schreibAntwort(await api("schreiben", { recs: recs })); } catch (e) { opMerken("schreiben", { recs: recs }); }
+  repoSichern();
+}
 function pushSetzen(k, an) {
   const o = lsGet(P + "push-" + ichP(), {}); o[k] = !!an; lsSet(P + "push-" + ichP(), o);
   if (online() && lsGet(P + "pushan", false)) api("pushprefs", { prefs: o }).catch(() => toast("Konnte gerade nicht gespeichert werden.", true));
@@ -877,7 +1031,7 @@ function demoAufgabenLokal() {
   let n = 0;
   for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) {
     const nr = S.naechsteNr++;
-    S.aufgaben.push({ id: "a" + String(nr).padStart(3, "0") + "d", nr: nr, kat: k, text: "Beispielaufgabe " + nr + " (" + S.kategorien[k] + "): Hier steht später der neu formulierte Text der Aufgabe.", jz: j === 3 ? [1, 1, 1, 0] : [1, 1, 1, 1], bild: String(nr).padStart(3, "0"), pausiert: false, v: 1, geaendert: NOW(), von: "A" });
+    S.aufgaben.push({ id: "a" + String(nr).padStart(3, "0") + "d", nr: nr, kats: [S.kategorien[k % S.kategorien.length].id].concat(j === 0 ? [S.kategorien[(k + 1) % S.kategorien.length].id] : []), text: "Beispielaufgabe " + nr + " (" + S.kategorien[k % S.kategorien.length].name + "): Hier steht später der neu formulierte Text der Aufgabe.", jz: j === 3 ? [1, 1, 1, 0] : [1, 1, 1, 1], bild: String(nr).padStart(3, "0"), pausiert: false, v: 1, geaendert: NOW(), von: "A" });
     n++;
   }
   speichern(); zeichne(); toast(n + " Beispiel-Aufgaben geladen (je eine ohne Winter).");
@@ -886,13 +1040,14 @@ async function demoErlebnisse() {
   const a = S.aufgaben.slice(0, 9); if (a.length < 9) { toast("Bitte zuerst Beispiel-Aufgaben laden.", true); return; }
   if (online() && !(GERAET.tok.A && GERAET.tok.B)) { toast("Das geht nur, wenn beide Rollen auf diesem Gerät liegen.", true); return; }
   const muster = [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 0], [0, 1], [-1, -1], [1, -1]], neu = [];
-  a.forEach((x, i) => { const e = { id: "e" + Date.now().toString(36) + i, aufgabe: x.id, am: NOW() - (20 - i) * TAG, von: "A", wieder: i === 0 ? { A: true } : {}, belohnt: true }; S.erlebnisse.push(e); S.bew[e.id] = { A: muster[i][0], B: muster[i][1] }; neu.push(e); });
+  a.forEach((x, i) => { const e = { id: "e" + Date.now().toString(36) + i, aufgabe: x.id, am: NOW() - (20 - i) * TAG, von: "A", wieder: i === 0 ? { A: true } : {}, belohnt: true, best: { A: true, B: true } }; S.erlebnisse.push(e); S.bew[e.id] = { A: muster[i][0], B: muster[i][1] }; neu.push(e); });
   speichern(); zeichne();
   if (online()) {
     toast("Wird an den Worker gesendet …");
     try {
       const recs = []; for (const e of neu) recs.push({ typ: "e", id: e.id, basis: 0, enc: await aesEnc(SCHLUESSEL, { aufgabe: e.aufgabe, am: e.am }) });
       await api("schreiben", { recs: recs });
+      for (const e of neu) await api("bestaetigen", { eid: e.id }, "B");
       for (const e of neu) {
         for (const p of ["A", "B"]) await api("bewerten", { eid: e.id, enc: await aesEnc(SCHLUESSEL, { w: S.bew[e.id][p], wieder: !!e.wieder[p] }) }, p);
         const b = S.bew[e.id]; await api("belohnen", { eid: e.id, art: b.A === 1 && b.B === 1 ? "top" : (b.A + b.B === 1 && b.A >= 0 && b.B >= 0) ? "match" : "sonst", ohne: true });
@@ -910,11 +1065,21 @@ function importieren(inp) {
       let liste = [];
       if (/\.json$/i.test(f.name)) {
         const j = JSON.parse(r.result), arr = Array.isArray(j) ? j : (j.aufgaben || j.tasks || j.items || []);
-        arr.forEach(x => { if (typeof x === "string") liste.push({ text: x }); else if (x && typeof x === "object") liste.push({ text: x.text || x.aufgabe || x.title || x.name || x.description || "", kat: x.kat !== undefined ? x.kat : (x.kategorie !== undefined ? x.kategorie : x.category), jz: x.jz, nr: x.nr }); });
+        arr.forEach(x => { if (typeof x === "string") liste.push({ text: x }); else if (x && typeof x === "object") liste.push({ text: x.text || x.aufgabe || x.title || x.name || x.description || "", kat: x.kats !== undefined ? x.kats : x.kat !== undefined ? x.kat : (x.kategorie !== undefined ? x.kategorie : x.category), jz: x.jz, nr: x.nr }); });
       } else {
         String(r.result).split(/\r?\n/).forEach(z => { z = z.trim(); if (!z) return; const t = z.split(/;|\t/); liste.push({ text: t[0].replace(/^"|"$/g, ""), kat: t[1] }); });
       }
-      const katIdx = k => { if (k === undefined || k === null || k === "") return 0; const n = Number(k); if (Number.isInteger(n) && n >= 1 && n <= S.kategorien.length) return n - 1; const i = S.kategorien.findIndex(x => x.toLowerCase().indexOf(String(k).toLowerCase().trim()) >= 0); return i >= 0 ? i : 0; };
+      // Kategorie nach Nummer oder Name; ein unbekannter Name legt eine neue Kategorie an
+      let katNeuAngelegt = false;
+      const katIdx = k => {
+        const L = S.kategorien; if (k === undefined || k === null || String(k).trim() === "") return L[0].id;
+        const n = Number(k); if (Number.isInteger(n) && n >= 1 && n <= L.length) return L[n - 1].id;
+        const t = String(k).trim(), tl = t.toLowerCase();
+        const f = L.find(x => x.name.toLowerCase() === tl) || L.find(x => x.name.toLowerCase().indexOf(tl) >= 0);
+        if (f) return f.id;
+        const neu = { id: neueKatId(), name: t.slice(0, 40), zeichen: KAT_SYMBOLE[L.length % KAT_SYMBOLE.length], farbe: KAT_FARBEN[L.length % KAT_FARBEN.length] };
+        L.push(neu); katNeuAngelegt = true; return neu.id;
+      };
       const jzWert = j => Array.isArray(j) && j.length === 4 ? j.map(v => v ? 1 : 0) : [1, 1, 1, 1];
       liste = liste.filter(x => String(x.text).trim());
       if (!liste.length) { toast("In der Datei wurden keine Aufgaben gefunden.", true); return; }
@@ -931,9 +1096,9 @@ function importieren(inp) {
         let nr = Number(x.nr);
         if (!Number.isInteger(nr) || nr < 1 || vergeben.has(nr)) nr = Math.max(S.naechsteNr, ...[...vergeben].map(n => (n || 0) + 1), 1);
         vergeben.add(nr); S.naechsteNr = Math.max(S.naechsteNr, nr + 1);
-        S.aufgaben.push({ id: "a" + String(nr).padStart(3, "0") + Date.now().toString(36).slice(-3), nr: nr, kat: katIdx(x.kat), text: String(x.text).trim(), jz: jzWert(x.jz), bild: String(nr).padStart(3, "0"), pausiert: false, v: 1, geaendert: NOW(), von: ichP() });
+        S.aufgaben.push({ id: "a" + String(nr).padStart(3, "0") + Date.now().toString(36).slice(-3), nr: nr, kats: [...new Set((Array.isArray(x.kat) ? x.kat : String(x.kat === undefined || x.kat === null ? "" : x.kat).split("|")).map(katIdx))], text: String(x.text).trim(), jz: jzWert(x.jz), bild: String(nr).padStart(3, "0"), pausiert: false, v: 1, geaendert: NOW(), von: ichP() });
       });
-      speichern(); zeichne(); toast(liste.length + " Aufgaben übernommen ✓");
+      speichern(); zeichne(); toast(liste.length + " Aufgaben übernommen ✓"); if (katNeuAngelegt) kSenden();
     } catch (e) { toast("Die Datei konnte nicht gelesen werden.", true); }
     inp.value = "";
   };
@@ -952,9 +1117,9 @@ function sicherungEinspielen(inp) {
 function hilfeSeite(m) {
   m.innerHTML = '<h2>So funktioniert\'s</h2><p class="unter">Nichts wird fällig. Nichts muss. Alles darf.</p><div class="karte hilfe">' +
     '<h3>🎰 Die Slots</h3><p>Wählt oben eine oder mehrere Kategorien und dreht. Drei verschiedene Bilder heißt drei Optionen, zwei gleiche heißt zwei, drei gleiche heißt: Die Walzen sind sich einig.</p>' +
-    '<p>Jeder von euch hat jeden Tag einen Gratis-Dreh (neu ab 6 Uhr früh). Jedes weitere Drehen kostet einen Credit aus eurem gemeinsamen Topf.</p>' +
+    '<p>Jeder von euch hat jeden Tag einen Gratis-Dreh (neu ab 6 Uhr früh), und nach jedem gemeinsam bestätigten Erlebnis gibt es wieder einen. Nur wer nachdreht, weil nichts Passendes dabei war, zahlt einen Credit aus eurem gemeinsamen Topf.</p>' +
     '<h3>🤫 Überraschung</h3><p>Was du ziehst, sieht dein Gegenüber nicht. Erst wenn ihr eine Aufgabe erlebt habt, taucht sie bei euch beiden auf. Was ihr nicht erlebt, verschwindet still – ganz ohne offene Liste.</p>' +
-    '<h3>✓ Erlebt und bewertet</h3><p>Nach dem Erleben bewertet jeder für sich: 👍 😐 👎. Die Bewertung des anderen bleibt verdeckt, bis ihr beide bewertet habt. Mit „♥ Das will ich wieder“ könnt ihr euch etwas merken.</p>' +
+    '<h3>✓ Erlebt und bewertet</h3><p>Einer tippt „Haben wir erlebt“, der andere bestätigt mit „Stimmt“. Erst dann zählt es, und ihr habt wieder einen Gratis-Dreh.</p><p>Danach bewertet jeder für sich: 👍 😐 👎. Die Bewertung des anderen bleibt verdeckt, bis ihr beide bewertet habt. Mit „♥ Das will ich wieder“ könnt ihr euch etwas merken.</p>' +
     '<h3>🪙 Credits</h3><p>Habt ihr beide eine erlebte Aufgabe bewertet, gibt es 1 Credit. Ist es ein Top-Match, gibt es 3.</p>' +
     '<h3>💛 Matches</h3><p><b>Top-Match:</b> beide 👍. <b>Match:</b> einer 👍, einer 😐. Zeigt eine Walze ein Top-Match, leuchtet der Rahmen gold. Ab 5 Top-Matches gibt es sie als eigene Kategorie.</p>' +
     '<h3>🔁 Wiederholung</h3><p>Erlebte Aufgaben ruhen eine Weile. Ist die Hälfte erlebt, kommen die ältesten nach und nach zurück. Top-Matches sind nach ein paar Wochen von selbst wieder dabei.</p>' +
@@ -1158,14 +1323,14 @@ function recSenden(typ, id, inhalt, basis) {
 async function recsAnwenden(recs) {
   for (const r of recs.sort((x, y) => x.seq - y.seq)) {
     if (r.typ === "k") {
-      if (!r.del && r.enc) { try { const d = await aesDec(SCHLUESSEL, r.enc); if (Array.isArray(d.kategorien) && d.kategorien.length >= 3) S.kategorien = d.kategorien.slice(0, 4); if (d.namen) S.namen = Object.assign({}, S.namen, d.namen); } catch (e) {} }
+      if (!r.del && r.enc) { try { const d = await aesDec(SCHLUESSEL, r.enc); if (Array.isArray(d.kategorien) && d.kategorien.length) S.kategorien = katNorm(d.kategorien); if (d.namen) S.namen = Object.assign({}, S.namen, d.namen); } catch (e) {} }
       continue;
     }
     const liste = r.typ === "a" ? S.aufgaben : S.erlebnisse, i = liste.findIndex(x => x.id === r.id);
     if (r.del) { if (i >= 0) liste.splice(i, 1); continue; }
     let d; try { d = await aesDec(SCHLUESSEL, r.enc); } catch (e) { continue; }
-    if (r.typ === "a") { const a = Object.assign({ jz: [1, 1, 1, 1] }, d, { id: r.id, v: r.v, von: r.von, geaendert: r.t }); if (i >= 0) liste[i] = a; else liste.push(a); }
-    else { const alt = i >= 0 ? liste[i] : null, e = { id: r.id, aufgabe: d.aufgabe, am: d.am, von: r.von, v: r.v, wieder: alt ? alt.wieder || {} : {}, belohnt: alt ? !!alt.belohnt : false }; if (i >= 0) liste[i] = e; else liste.push(e); }
+    if (r.typ === "a") { const a = Object.assign({ jz: [1, 1, 1, 1] }, d, { id: r.id, v: r.v, von: r.von, geaendert: r.t }); katsNorm(a); if (i >= 0) liste[i] = a; else liste.push(a); }
+    else { const alt = i >= 0 ? liste[i] : null, e = { id: r.id, aufgabe: d.aufgabe, am: d.am, von: r.von, v: r.v, wieder: alt ? alt.wieder || {} : {}, belohnt: alt ? !!alt.belohnt : false, best: alt && alt.best ? alt.best : { [r.von]: true } }; if (i >= 0) liste[i] = e; else liste.push(e); }
   }
   S.naechsteNr = Math.max(S.naechsteNr || 1, 1, ...S.aufgaben.map(a => (a.nr || 0) + 1));
 }
@@ -1174,6 +1339,9 @@ async function metaAnwenden(d) {
   S.credits = m.credits; S.gratis = m.gratis || {}; S.pause = m.pause || null;
   S.lokal.gekoppelt = !!m.gekoppelt;
   if (m.stimmung && (!S.stimmung || S.stimmung.ts !== m.stimmung.ts)) { try { const t = await aesDec(SCHLUESSEL, m.stimmung.enc); S.stimmung = { von: m.stimmung.von, ts: m.stimmung.ts, text: t.text }; } catch (e) {} }
+  const bestS = d.best || {};
+  // Erlebnisse aus der Zeit vor dem Bestätigen (beim Worker ohne Eintrag) gelten als bestätigt
+  S.erlebnisse.forEach(e => { if (bestS[e.id]) e.best = bestS[e.id]; else if (e.v) e.best = { A: true, B: true }; });
   const offen = [];
   for (const eid of Object.keys(d.bew || {})) {
     const x = d.bew[eid], b = S.bew[eid] = {}; S.bewHat[eid] = x.hat || {};
