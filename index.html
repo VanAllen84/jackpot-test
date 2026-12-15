@@ -300,7 +300,7 @@ body.hatentwurf { padding-bottom:calc(var(--nh) + 90px); }
 const CFG = Object.assign({ umgebung: "test", worker: "" }, window.APP_CONFIG || {});
 const TEST = CFG.umgebung !== "live";
 const P = "jfu-" + (TEST ? "test" : "live") + "-";       // eigener Speicher je Umgebung
-const APP_STAND = "Grundgerüst 9 · Gemeinsamer Modus";
+const APP_STAND = "Grundgerüst 10 · Bilder auch .JPG/.png";
 const STD_KAT = ["Vorfreude & Verführung", "Spiel & Abenteuer", "Hingabe & Intensität", "Wild & Leidenschaftlich"];
 const KAT_FARBE = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c"];
 const KAT_ZEICHEN = ["💋", "🎲", "🕯️", "🔥"];
@@ -596,14 +596,26 @@ function kosten() { if (S.gratis[ichP()] !== tagKey()) return "gratis"; return S
 function ergebnisHeute() { const e = S.lokal.ergebnis[ichP()]; return e && e.tag === tagKey() ? e : null; }
 
 // ================= Darstellung =================
-// Bilder dürfen WebP oder JPEG sein: erst .webp, dann .jpg, dann .jpeg, sonst bleibt die Kachel ohne Bild
-function bildAusweich(img) { const n = ["jpg", "jpeg"], i = Number(img.dataset.v || 0); if (i >= n.length) { img.remove(); return; } img.dataset.v = i + 1; img.src = img.src.replace(/\.[a-z]+$/i, "." + n[i]); }
+// Bilder dürfen WebP, JPEG oder PNG sein, Endung auch groß geschrieben (iPhone und Gemini speichern oft „.JPG“).
+// Die App probiert die Endungen der Reihe nach und merkt sich, welche gepasst hat.
+const BILD_ENDUNGEN = ["webp", "jpg", "jpeg", "JPG", "JPEG", "png", "PNG"];
+const BILD_EXT = lsGet(P + "bildext", {}) || {};
+function bildImg(bild) {
+  const e = BILD_EXT[bild], i = e ? Math.max(0, BILD_ENDUNGEN.indexOf(e)) : 0;
+  return '<img src="bilder/' + encodeURIComponent(bild) + '.' + BILD_ENDUNGEN[i] + '" data-b="' + esc(bild) + '" data-v="' + i + '" alt="" onerror="bildAusweich(this)" onload="bildGut(this)">';
+}
+function bildAusweich(img) {
+  const i = Number(img.dataset.v || 0) + 1;
+  if (i >= BILD_ENDUNGEN.length) { if (BILD_EXT[img.dataset.b]) { delete BILD_EXT[img.dataset.b]; lsSet(P + "bildext", BILD_EXT); } img.remove(); return; }
+  img.dataset.v = i; img.src = img.src.replace(/\.[a-z]+$/i, "." + BILD_ENDUNGEN[i]);
+}
+function bildGut(img) { const b = img.dataset.b, e = BILD_ENDUNGEN[Number(img.dataset.v || 0)]; if (b && BILD_EXT[b] !== e) { BILD_EXT[b] = e; lsSet(P + "bildext", BILD_EXT); } }
 function kachelHtml(id) {
   const a = id ? aufgabe(id) : null;
   if (!a) return '<div class="kachel rueck"><span>?</span></div>';
   const bild = a.bild || String(a.nr).padStart(3, "0");
   return '<div class="kachel" style="--k:' + hk(a).farbe + '"><b>' + hk(a).zeichen + '</b><small>#' + esc(bild) + '</small>' +
-    '<img src="bilder/' + encodeURIComponent(bild) + '.webp" alt="" onerror="bildAusweich(this)">' + (istTop(a) ? '<em class="stern">🌟</em>' : "") + '</div>';
+    bildImg(bild) + (istTop(a) ? '<em class="stern">🌟</em>' : "") + '</div>';
 }
 function jzHtml(a) { return '<span class="jz">' + JZ.map((j, i) => '<i class="' + (a.jz[i] ? "an" : "") + '" title="' + j[1] + '">' + j[0] + '</i>').join("") + '</span>'; }
 
@@ -1044,7 +1056,7 @@ function aufgabenSeite(m) {
 // Bild oben im Bearbeiten-Fenster; folgt der eingetippten Bild-Nummer
 function bildVorschau(d) {
   const bild = d.bild || String(d.nr).padStart(3, "0");
-  return '<div class="kachel" style="--k:' + hk(d).farbe + '"><b>' + hk(d).zeichen + '</b><small>#' + esc(bild) + '</small><img src="bilder/' + encodeURIComponent(bild) + '.webp" alt="" onerror="bildAusweich(this)"></div>';
+  return '<div class="kachel" style="--k:' + hk(d).farbe + '"><b>' + hk(d).zeichen + '</b><small>#' + esc(bild) + '</small>' + bildImg(bild) + '</div>';
 }
 let BILD_T = null;
 function bildVorschauNeu(id) { clearTimeout(BILD_T); BILD_T = setTimeout(() => { const el = $("edBild"); if (el && ENTWURF[id]) el.innerHTML = bildVorschau(ENTWURF[id]); }, 400); }
@@ -1063,7 +1075,7 @@ function bearbeiten(id) {
     '<label class="feld">Text</label><textarea id="edText" oninput="ENTWURF[\'' + id + '\'].text=this.value" placeholder="Was erwartet euch?">' + esc(d.text) + '</textarea>' +
     '<label class="feld">Kategorien (eine oder mehrere, die erste bestimmt Farbe und Symbol)</label><div class="katwahl-edit" id="edKats">' + katChipsHtml(id) + '</div>' +
     '<label class="feld">Jahreszeiten (wird nur in den markierten gezogen)</label><div class="jzwahl" id="jzwahl">' + JZ.map((j, i) => '<button type="button" class="' + (d.jz[i] ? "an" : "") + '" onclick="jzUmschalten(\'' + id + '\',' + i + ',this)">' + j[0] + '<br>' + j[1] + '</button>').join("") + '</div>' +
-    '<label class="feld">Bild-Nummer (Datei bilder/NUMMER.webp oder .jpg)</label><input type="text" inputmode="numeric" value="' + esc(d.bild) + '" oninput="ENTWURF[\'' + id + '\'].bild=this.value.trim();bildVorschauNeu(\'' + id + '\')">' +
+    '<label class="feld">Bild-Nummer (Datei bilder/NUMMER.jpg, .webp oder .png)</label><input type="text" inputmode="numeric" value="' + esc(d.bild) + '" oninput="ENTWURF[\'' + id + '\'].bild=this.value.trim();bildVorschauNeu(\'' + id + '\')">' +
     '<label class="schalter"><span class="sw"><input type="checkbox"' + (d.pausiert ? " checked" : "") + ' onchange="ENTWURF[\'' + id + '\'].pausiert=this.checked"><i></i></span> Pausieren (wird vorerst nicht gezogen)</label>' +
     (!neu && nogoGesperrt(aufgabe(id)) ? '<p class="hinweis">Ihr habt beide 👎 gegeben, darum ruht diese Aufgabe.</p><button type="button" class="knopf breit" onclick="ENTWURF[\'' + id + '\'].reaktiviert=NOW();toast(\'Wird beim Speichern wieder aktiviert.\')">Wieder aktivieren</button>' : "") +
     '<button type="button" class="knopf gold breit" onclick="entwurfFertig(\'' + id + '\')">Fertig</button>' +
