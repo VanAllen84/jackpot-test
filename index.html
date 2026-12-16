@@ -222,6 +222,8 @@ body.hatentwurf { padding-bottom:calc(var(--nh) + 90px); }
 .blatt .gross .kachel b { font-size:4rem; }
 .blatt .gross.klein { width:min(170px,50%); }
 .blatt .gross.klein .kachel b { font-size:2.6rem; }
+.blatt .gross.malt { animation:malt 1.2s ease-in-out infinite; }
+@keyframes malt { 50% { opacity:.45; transform:scale(.97); } }
 .blatt .aufgabentext { font-size:1.05rem; line-height:1.6; white-space:pre-wrap; margin:10px 0 6px; }
 .bewknoepfe { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
 .bewknoepfe button { display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 4px; border-radius:14px; border:1px solid var(--linie); background:var(--flaeche); cursor:pointer; font-size:.8rem; }
@@ -538,7 +540,7 @@ html[data-stil="B"] #deko i, html[data-stil="A"] #deko i { opacity:.45; }
 const CFG = Object.assign({ umgebung: "test", worker: "" }, window.APP_CONFIG || {});
 const TEST = CFG.umgebung !== "live";
 const P = "jfu-" + (TEST ? "test" : "live") + "-";       // eigener Speicher je Umgebung
-const APP_STAND = "Grundgerüst 14 · Album und Momente";
+const APP_STAND = "Grundgerüst 15 · Bilder malen lassen";
 const STD_KAT = ["Vorfreude & Verführung", "Spiel & Abenteuer", "Hingabe & Intensität", "Wild & Leidenschaftlich"];
 const KAT_FARBE = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c"];
 const KAT_ZEICHEN = ["💋", "🎲", "🕯️", "🔥"];
@@ -1421,6 +1423,57 @@ function bildVorschau(d) {
   return '<div class="kachel" style="--k:' + hk(d).farbe + '"><b>' + hk(d).zeichen + '</b><small>#' + esc(bild) + '</small>' + bildImg(bild) + '</div>';
 }
 let BILD_T = null;
+// ---- Neues Bild mit Google erzeugen (über den Worker), Vorschau, dann ins Repo ----
+let BILD_NEU = null;
+async function bildMalen(id) {
+  const d = ENTWURF[id]; if (!d) return;
+  const idee = ((($("edIdee") || {}).value) || d.bildIdee || "").trim();
+  if (idee.length < 5) { toast("Beschreibt zuerst kurz, was auf dem Bild zu sehen sein soll."); const f = $("edIdee"); if (f) f.focus(); return; }
+  d.bildIdee = idee;
+  const w = $("bildWahl"), el = $("edBild");
+  if (w) w.innerHTML = '<button type="button" class="knopf breit" disabled>🎨 Wird gemalt … (bis zu 30 Sekunden)</button>';
+  if (el) el.classList.add("malt");
+  let r;
+  try { r = await api("bild", { idee: idee }); }
+  catch (e) {
+    if (el) el.classList.remove("malt");
+    if (w) w.innerHTML = '<button type="button" class="knopf breit" onclick="bildMalen(\'' + id + '\')">🎨 Nochmal versuchen</button>';
+    toast(e.status ? e.message : "Dafür braucht ihr kurz Internet.", true); return;
+  }
+  if (el) el.classList.remove("malt", "klein");
+  BILD_NEU = "data:" + r.mime + ";base64," + r.daten;
+  if (!$("edBild")) return;   // Fenster wurde inzwischen geschlossen
+  $("edBild").innerHTML = '<div class="kachel"><img src="' + BILD_NEU + '" alt="Neues Bild"></div>';
+  try { $("edBild").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  $("bildWahl").innerHTML = '<div class="knopfreihe"><button type="button" class="knopf gold" style="flex:1" onclick="bildNehmen(\'' + id + '\')">✓ Nehmen</button><button type="button" class="knopf" onclick="bildMalen(\'' + id + '\')">↻ Nochmal</button><button type="button" class="knopf" onclick="bildVerwerfen(\'' + id + '\')">Verwerfen</button></div>' +
+    '<p class="hinweis">Heute gemalt: ' + r.heute + ' von höchstens ' + r.grenze + '.</p>';
+}
+function bildVerwerfen(id) { BILD_NEU = null; const d = ENTWURF[id]; if ($("edBild") && d) { $("edBild").classList.add("klein"); $("edBild").innerHTML = bildVorschau(d); } if ($("bildWahl")) $("bildWahl").innerHTML = '<button type="button" class="knopf breit" onclick="bildMalen(\'' + id + '\')">🎨 Bild erzeugen</button>'; }
+async function bildNehmen(id) {
+  const d = ENTWURF[id]; if (!d || !BILD_NEU) return;
+  const bild = (d.bild || String(d.nr).padStart(3, "0")).trim();
+  if (!/^[0-9A-Za-z_-]{1,12}$/.test(bild)) { toast("Die Bild-Nummer ist ungültig.", true); return; }
+  if ($("bildWahl")) $("bildWahl").innerHTML = '<button type="button" class="knopf breit" disabled>Wird gespeichert …</button>';
+  try {
+    const img = new Image(); img.src = BILD_NEU; await img.decode();
+    const c = document.createElement("canvas"), f = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+    c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.82, url = c.toDataURL("image/jpeg", q);
+    while (url.length > 560000 && q > 0.5) { q -= 0.08; url = c.toDataURL("image/jpeg", q); }
+    await api("bildspeichern", { repo: CFG.repo, bild: bild, daten: url.split(",")[1] });
+    // sofort auf diesem Handy zeigen, ohne auf GitHub Pages zu warten
+    if (KLEIN[bild]) { try { URL.revokeObjectURL(KLEIN[bild]); } catch (e) {} delete KLEIN[bild]; }
+    delete BILD_FEHLT[bild]; BILD_EXT[bild] = "jpg"; lsSet(P + "bildext", BILD_EXT);
+    await bildVerkleinern(img, bild);
+    d.bild = bild; BILD_NEU = null;
+    if ($("bildWahl")) $("bildWahl").innerHTML = '<p class="hinweis" style="text-align:center">✓ Gespeichert. Auf dem anderen Handy erscheint es in ein, zwei Minuten (dort einmal „Bilder neu laden“, falls vorher schon ein Bild da war).</p>';
+    toast("Bild gespeichert ✓"); zeichne();
+  } catch (e) {
+    toast(e.status ? e.message : "Das Bild konnte nicht gespeichert werden.", true);
+    if ($("bildWahl")) $("bildWahl").innerHTML = '<div class="knopfreihe"><button type="button" class="knopf gold" style="flex:1" onclick="bildNehmen(\'' + id + '\')">✓ Nochmal speichern</button><button type="button" class="knopf" onclick="bildVerwerfen(\'' + id + '\')">Verwerfen</button></div>';
+  }
+}
 function bildVorschauNeu(id) { clearTimeout(BILD_T); BILD_T = setTimeout(() => { const el = $("edBild"); if (el && ENTWURF[id]) el.innerHTML = bildVorschau(ENTWURF[id]); }, 400); }
 function kachelHtmlEntwurf(a) { return aufgabe(a.id) ? kachelHtml(a.id) : '<div class="kachel" style="--k:' + hk(a).farbe + '"><b>' + hk(a).zeichen + '</b><small>neu</small></div>'; }
 function neueAufgabe() {
@@ -1437,6 +1490,8 @@ function bearbeiten(id) {
     '<label class="feld">Text</label><textarea id="edText" oninput="ENTWURF[\'' + id + '\'].text=this.value" placeholder="Was erwartet euch?">' + esc(d.text) + '</textarea>' +
     '<label class="feld">Kategorien (eine oder mehrere, die erste bestimmt Farbe und Symbol)</label><div class="katwahl-edit" id="edKats">' + katChipsHtml(id) + '</div>' +
     '<label class="feld">Jahreszeiten (wird nur in den markierten gezogen)</label><div class="jzwahl" id="jzwahl">' + JZ.map((j, i) => '<button type="button" class="' + (d.jz[i] ? "an" : "") + '" onclick="jzUmschalten(\'' + id + '\',' + i + ',this)">' + j[0] + '<br>' + j[1] + '</button>').join("") + '</div>' +
+    (online() && CFG.repo ? '<label class="feld">Bild-Idee für ein neues Bild (geht an Google, der Aufgabentext nicht)</label><textarea id="edIdee" style="min-height:64px" maxlength="700" oninput="ENTWURF[\'' + id + '\'].bildIdee=this.value" placeholder="z. B. sie überrascht ihn mit Champagner in der Badewanne, Schaum und Gummiente">' + esc(d.bildIdee || "") + '</textarea>' +
+      '<div id="bildWahl"><button type="button" class="knopf breit" onclick="bildMalen(\'' + id + '\')">🎨 Bild erzeugen</button></div>' : "") +
     '<label class="feld">Bild-Nummer (Datei bilder/NUMMER.jpg, .webp oder .png)</label><input type="text" inputmode="numeric" value="' + esc(d.bild) + '" oninput="ENTWURF[\'' + id + '\'].bild=this.value.trim();bildVorschauNeu(\'' + id + '\')">' +
     '<label class="schalter"><span class="sw"><input type="checkbox"' + (d.pausiert ? " checked" : "") + ' onchange="ENTWURF[\'' + id + '\'].pausiert=this.checked"><i></i></span> Pausieren (wird vorerst nicht gezogen)</label>' +
     (!neu && nogoGesperrt(aufgabe(id)) ? '<p class="hinweis">Ihr habt beide 👎 gegeben, darum ruht diese Aufgabe.</p><button type="button" class="knopf breit" onclick="ENTWURF[\'' + id + '\'].reaktiviert=NOW();toast(\'Wird beim Speichern wieder aktiviert.\')">Wieder aktivieren</button>' : "") +
@@ -1456,7 +1511,7 @@ function katChip(id, kid) {
 function jzUmschalten(id, i, el) { const d = ENTWURF[id]; d.jz[i] = d.jz[i] ? 0 : 1; el.classList.toggle("an", !!d.jz[i]); }
 function entwurfFertig(id) {
   const d = ENTWURF[id], a = aufgabe(id);
-  if (a) { const sauber = o => JSON.stringify({ t: o.text, k: katsVon(o), j: o.jz, b: o.bild, p: !!o.pausiert, r: o.reaktiviert || 0 }); if (sauber(a) === sauber(d)) delete ENTWURF[id]; }
+  if (a) { const sauber = o => JSON.stringify({ t: o.text, k: katsVon(o), j: o.jz, b: o.bild, p: !!o.pausiert, r: o.reaktiviert || 0, i: o.bildIdee || "" }); if (sauber(a) === sauber(d)) delete ENTWURF[id]; }
   blattZu(); zeichne();
 }
 function entwurfLeiste() {
@@ -1466,7 +1521,7 @@ function entwurfLeiste() {
   $("entwurfKnopf").textContent = "Änderungen für alle speichern (" + n + ")";
 }
 function entwurfVerwerfen() { if (!confirm("Alle noch nicht gespeicherten Änderungen verwerfen?")) return; ENTWURF = {}; zeichne(); }
-function aufgabeInhalt(a) { return { nr: a.nr, text: a.text, kats: katsVon(a), jz: a.jz, bild: a.bild, pausiert: !!a.pausiert, reaktiviert: a.reaktiviert || 0 }; }
+function aufgabeInhalt(a) { return { nr: a.nr, text: a.text, kats: katsVon(a), jz: a.jz, bild: a.bild, pausiert: !!a.pausiert, reaktiviert: a.reaktiviert || 0, bildIdee: a.bildIdee || "" }; }
 let SPEICHERT = false;
 async function alleSpeichern() {
   if (SPEICHERT) return; SPEICHERT = true;
