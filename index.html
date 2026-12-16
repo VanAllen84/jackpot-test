@@ -540,7 +540,7 @@ html[data-stil="B"] #deko i, html[data-stil="A"] #deko i { opacity:.45; }
 const CFG = Object.assign({ umgebung: "test", worker: "" }, window.APP_CONFIG || {});
 const TEST = CFG.umgebung !== "live";
 const P = "jfu-" + (TEST ? "test" : "live") + "-";       // eigener Speicher je Umgebung
-const APP_STAND = "Grundgerüst 15 · Bilder malen lassen";
+const APP_STAND = "Grundgerüst 16 · Fenster beginnen oben";
 const STD_KAT = ["Vorfreude & Verführung", "Spiel & Abenteuer", "Hingabe & Intensität", "Wild & Leidenschaftlich"];
 const KAT_FARBE = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c"];
 const KAT_ZEICHEN = ["💋", "🎲", "🕯️", "🔥"];
@@ -1409,7 +1409,7 @@ function statusPille(a) {
   return verfuegbar(a, false) ? '<span class="pille bereit">bereit</span>' : '<span class="pille aus">ruht gerade</span>';
 }
 function aufgabenSeite(m) {
-  const alle = aktuelleAufgaben(), liste = alle.filter(a => filterPasst(a, AF)).sort((x, y) => x.nr - y.nr);
+  const alle = aktuelleAufgaben(), liste = alle.filter(a => filterPasst(a, AF)).sort((x, y) => (aufgabe(x.id) ? 1 : 0) - (aufgabe(y.id) ? 1 : 0) || x.nr - y.nr);   // neue, noch nicht gespeicherte zuerst
   let h = '<h2>Eure Aufgaben</h2><p class="unter">' + alle.length + ' Aufgaben · beide können ändern und ergänzen</p>';
   h += '<button type="button" class="knopf gold breit" style="margin:0 0 12px" onclick="neueAufgabe()">＋ Neue Aufgabe</button>';
   h += katFilterHtml(AF, "AF");
@@ -1511,6 +1511,7 @@ function katChip(id, kid) {
 function jzUmschalten(id, i, el) { const d = ENTWURF[id]; d.jz[i] = d.jz[i] ? 0 : 1; el.classList.toggle("an", !!d.jz[i]); }
 function entwurfFertig(id) {
   const d = ENTWURF[id], a = aufgabe(id);
+  if (!a) setTimeout(() => window.scrollTo(0, 0), 30);   // neue Aufgabe: Liste von oben zeigen
   if (a) { const sauber = o => JSON.stringify({ t: o.text, k: katsVon(o), j: o.jz, b: o.bild, p: !!o.pausiert, r: o.reaktiviert || 0, i: o.bildIdee || "" }); if (sauber(a) === sauber(d)) delete ENTWURF[id]; }
   blattZu(); zeichne();
 }
@@ -1537,7 +1538,7 @@ async function alleSpeichern() {
     if (online()) recs.push({ typ: "a", id: id, basis: alt ? (alt.v || 0) : 0, enc: await aesEnc(SCHLUESSEL, aufgabeInhalt(x)) });
     n++;
   }
-  ENTWURF = {}; speichern(); zeichne();
+  ENTWURF = {}; speichern(); zeichne(); window.scrollTo(0, 0);
   const zusatz = leer ? " · " + leer + " ohne Text wurde nicht übernommen" : "";
   if (!online() || !recs.length) { SPEICHERT = false; toast("Gespeichert ✓ Ab jetzt für euch beide." + zusatz); return; }
   let r;
@@ -1916,7 +1917,13 @@ function hilfeSeite(m) {
 }
 
 // ---------- Blatt ----------
-function blatt(html) { $("blatt").innerHTML = html; $("blattOv").classList.add("an"); }
+// Ein neues Fenster beginnt immer oben; wird dasselbe Fenster nur neu gezeichnet, bleibt die Position
+let BLATT_KOPF = "";
+function blatt(html) {
+  const b = $("blatt"), ov = $("blattOv"), kopf = html.slice(0, 50), neu = !ov.classList.contains("an") || kopf !== BLATT_KOPF;
+  b.innerHTML = html; ov.classList.add("an"); BLATT_KOPF = kopf;
+  if (neu) b.scrollTop = 0;
+}
 function blattZu() { $("blattOv").classList.remove("an"); }
 
 // ================= Sperre, Einrichtung, PIN =================
