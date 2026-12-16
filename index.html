@@ -261,10 +261,248 @@ body.hatentwurf { padding-bottom:calc(var(--nh) + 90px); }
 .hilfe h3 { font-family:Georgia,serif; font-weight:400; color:var(--gold2); font-size:1.08rem; margin:0 0 6px; text-transform:none; letter-spacing:0; }
 .hilfe p { margin:0 0 8px; font-size:.92rem; }
 @media (prefers-reduced-motion: reduce) { .automat.gold, .lichter i { animation:none; } }
+
+/* ================= Stile (Einstellungen → Aussehen) ================= */
+@font-face { font-family:"Pacifico"; src:url("schriften/pacifico.woff2") format("woff2"); font-display:swap; }
+@font-face { font-family:"Bangers"; src:url("schriften/bangers.woff2") format("woff2"); font-display:swap; }
+
+/* ---- A · Diner & Jukebox (hell) ---- */
+html[data-stil="A"] { --grund:#f6eedb; --haupt:#d6283a; --zweit:#6fc7b8; --dunkel:#3b2a24; }
+html[data-stil="A"][data-saison="fr"] { --haupt:#d94a72; --zweit:#8fd6a9; --grund:#f8efe4; }
+html[data-stil="A"][data-saison="so"] { --haupt:#e2332f; --zweit:#3fc1c9; --grund:#fbf3dc; }
+html[data-stil="A"][data-saison="he"] { --haupt:#b5452b; --zweit:#d9a332; --grund:#f3e6cf; }
+html[data-stil="A"][data-saison="wi"] { --haupt:#c0192e; --zweit:#8ec3de; --grund:#f2f1ec; }
+html[data-stil="A"] { --bg:var(--grund); --text:var(--dunkel); --leise:rgba(59,42,36,.66); --linie:rgba(59,42,36,.2); --flaeche:#fffdf8; --gold:var(--haupt); --gold2:var(--haupt); --akzent:var(--zweit); }
+html[data-stil="A"] #hg { background:var(--grund); }
+html[data-stil="A"] .kopf { background:color-mix(in srgb,var(--grund) 94%,transparent); border-bottom:0; }
+html[data-stil="A"] .kopf::after { content:""; position:absolute; left:0; right:0; bottom:-7px; height:7px; background:repeating-linear-gradient(90deg,#1d1512 0 12px,#fff 12px 24px); }
+html[data-stil="A"] .titel { font-family:"Pacifico",cursive; letter-spacing:0; font-size:1.35rem; color:var(--haupt); text-shadow:2px 2px 0 var(--zweit); }
+html[data-stil="A"] h2 { font-family:"Pacifico",cursive; letter-spacing:0; color:var(--haupt); }
+html[data-stil="A"] .credits { background:var(--zweit); border-color:transparent; color:var(--dunkel); }
+html[data-stil="A"] .rund { background:#fff; border-color:var(--linie); }
+html[data-stil="A"] .leiste { background:#fffdf8; border-top:3px solid var(--haupt); }
+html[data-stil="A"] .leiste button.an { color:var(--haupt); }
+html[data-stil="A"] .leiste .mitte .knubbel { background:linear-gradient(180deg,#fdfdfd,#b9bec4 45%,#f4f4f4 55%,#9ea3a9); color:var(--haupt); box-shadow:0 0 0 4px #fffdf8, 0 0 0 6px var(--haupt), 0 6px 14px rgba(0,0,0,.25); }
+html[data-stil="A"] .katwahl, html[data-stil="A"] .modus, html[data-stil="A"] .karte, html[data-stil="A"] .zeile, html[data-stil="A"] .option { background:#fffdf8; border:2px solid var(--dunkel); }
+html[data-stil="A"] .modus button.an { background:var(--haupt); color:#fff; }
+html[data-stil="A"] .katwahl-punkte i { box-shadow:0 0 0 2px #fff; }
+html[data-stil="A"] .automat { background:var(--haupt); box-shadow:0 0 0 4px #c9ced3, 0 0 0 6px #8d9298, inset 0 -10px 0 rgba(0,0,0,.15), 0 14px 26px rgba(59,42,36,.25); }
+html[data-stil="A"] .automat.gold { box-shadow:0 0 0 4px var(--gold), 0 0 0 7px #fff3c4, 0 0 30px rgba(212,175,55,.7); }
+html[data-stil="A"] .schild { font-family:"Pacifico",cursive; letter-spacing:0; font-size:1.05rem; color:#fff; text-shadow:none; }
+html[data-stil="A"] .lichter i { background:#fff; box-shadow:0 0 6px #fff; }
+html[data-stil="A"] .fenster-reihe { background:#fffdf8; box-shadow:inset 0 3px 8px rgba(0,0,0,.25); }
+html[data-stil="A"] .fenster { border:3px solid #fff; box-shadow:0 0 0 2px #9ea3a9; }
+html[data-stil="A"] .fenster::after { background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 22%,transparent 78%,rgba(0,0,0,.25)); }
+html[data-stil="A"] .dreh, html[data-stil="A"] .knopf.gold, html[data-stil="A"] .sp-knopf { background:linear-gradient(180deg,#fdfdfd,#c3c8cd 45%,#f4f4f4 55%,#a5aab0); color:var(--haupt); border:2px solid #8d9298; box-shadow:0 5px 0 #6d7277, 0 8px 16px rgba(0,0,0,.2); }
+html[data-stil="A"] .dreh span { font-family:"Pacifico",cursive; text-transform:none; letter-spacing:0; font-size:1.5rem; }
+html[data-stil="A"] .blatt { background:#fffdf8; }
+html[data-stil="A"] .blatt h3, html[data-stil="A"] .hilfe h3 { font-family:"Pacifico",cursive; color:var(--haupt); }
+html[data-stil="A"] input[type=text], html[data-stil="A"] textarea, html[data-stil="A"] select { background:#fff; color:var(--dunkel); }
+html[data-stil="A"] .toast { background:#fffdf8; color:var(--dunkel); border-color:var(--haupt); }
+html[data-stil="A"] .entwurf { background:#fffdf8; }
+html[data-stil="A"] .sw i { background:rgba(59,42,36,.18); }
+html[data-stil="A"] .banner { background:#fff; border:2px solid var(--haupt); }
+html[data-stil="A"] .pille { background:rgba(59,42,36,.08); }
+html[data-stil="A"] .kachel.rueck { background:repeating-linear-gradient(45deg,var(--haupt) 0 7px,#fff 7px 14px); }
+html[data-stil="A"] .kachel.rueck span { background:#fff; color:var(--haupt); border-color:var(--haupt); }
+html[data-stil="A"] .badge.top { color:#fff; }
+
+/* ---- B · Comic & Raster (hell, laut) ---- */
+html[data-stil="B"] { --grund:#ffe14d; --punkt:#f2b705; --haupt:#e4202a; --blau:#1d5fd1; }
+html[data-stil="B"][data-saison="fr"] { --grund:#ffc6d9; --punkt:#f59ab8; --haupt:#d81b60; }
+html[data-stil="B"][data-saison="so"] { --grund:#ffe14d; --punkt:#f2b705; }
+html[data-stil="B"][data-saison="he"] { --grund:#ffb262; --punkt:#ea8a2b; --haupt:#b52a1c; --blau:#2b4b8c; }
+html[data-stil="B"][data-saison="wi"] { --grund:#bfe3ff; --punkt:#86c3f2; --haupt:#d11a2a; --blau:#13377a; }
+html[data-stil="B"] { --bg:var(--grund); --text:#111; --leise:rgba(17,17,17,.68); --linie:#111; --flaeche:#fff; --gold:var(--haupt); --gold2:var(--haupt); --akzent:var(--blau); }
+html[data-stil="B"] #hg { background:var(--grund) radial-gradient(var(--punkt) 22%,transparent 24%) 0 0/12px 12px; }
+html[data-stil="B"] .kopf { background:#fff; border-bottom:3px solid #111; }
+html[data-stil="B"] .titel, html[data-stil="B"] h2 { font-family:"Bangers",cursive; letter-spacing:1px; font-size:1.7rem; color:var(--haupt); -webkit-text-stroke:1px #111; text-shadow:2px 2px 0 #111; }
+html[data-stil="B"] h2 { font-size:2rem; }
+html[data-stil="B"] .titel { font-size:1.3rem; letter-spacing:.5px; }
+html[data-stil="B"] .credits { background:#fff; border:2.5px solid #111; color:#111; box-shadow:3px 3px 0 #111; }
+html[data-stil="B"] .rund { background:#fff; border:2px solid #111; }
+html[data-stil="B"] .leiste { background:#fff; border-top:3px solid #111; }
+html[data-stil="B"] .leiste button { color:#444; }
+html[data-stil="B"] .leiste button.an { color:var(--haupt); }
+html[data-stil="B"] .leiste .mitte .knubbel { background:var(--haupt); color:#fff; box-shadow:0 0 0 3px #111, 4px 4px 0 3px #111; }
+html[data-stil="B"] .katwahl, html[data-stil="B"] .modus, html[data-stil="B"] .karte, html[data-stil="B"] .zeile, html[data-stil="B"] .option, html[data-stil="B"] .banner, html[data-stil="B"] .ruhe { background:#fff; border:3px solid #111; box-shadow:4px 4px 0 #111; border-radius:8px; }
+html[data-stil="B"] .modus button { font-family:"Bangers",cursive; font-size:1rem; letter-spacing:.5px; color:#111; }
+html[data-stil="B"] .modus button.an { background:var(--blau); color:#fff; }
+html[data-stil="B"] .katwahl-punkte i { box-shadow:0 0 0 2px #fff, 0 0 0 3px #111; }
+html[data-stil="B"] .automat { background:#fff; border-radius:10px; box-shadow:0 0 0 3px #111, 7px 7px 0 3px #111; }
+html[data-stil="B"] .automat.gold { box-shadow:0 0 0 4px var(--gold), 7px 7px 0 4px #111, 0 0 30px rgba(212,175,55,.8); }
+html[data-stil="B"] .lichter i { background:var(--haupt); box-shadow:none; }
+html[data-stil="B"] .schild { font-family:"Bangers",cursive; font-size:1.45rem; letter-spacing:1.5px; color:var(--haupt); text-shadow:2px 2px 0 #111; -webkit-text-stroke:.6px #111; }
+html[data-stil="B"] .fenster-reihe { background:var(--grund) radial-gradient(var(--punkt) 22%,transparent 24%) 0 0/10px 10px; box-shadow:inset 0 0 0 3px #111; }
+html[data-stil="B"] .fenster { border:3px solid #111; border-radius:4px; }
+html[data-stil="B"] .fenster::after { display:none; }
+html[data-stil="B"] .dreh, html[data-stil="B"] .knopf.gold, html[data-stil="B"] .sp-knopf { background:var(--haupt); color:#fff; border:3px solid #111; border-radius:10px; box-shadow:5px 5px 0 #111; }
+html[data-stil="B"] .dreh:active { transform:translate(3px,3px); box-shadow:2px 2px 0 #111; }
+html[data-stil="B"] .dreh span { font-family:"Bangers",cursive; font-size:1.7rem; letter-spacing:1.5px; }
+html[data-stil="B"] .knopf { border:2px solid #111; border-radius:10px; }
+html[data-stil="B"] .blatt { background:#fff; border:3px solid #111; border-bottom:0; }
+html[data-stil="B"] .blatt h3, html[data-stil="B"] .hilfe h3 { font-family:"Bangers",cursive; letter-spacing:1px; font-size:1.45rem; color:var(--haupt); }
+html[data-stil="B"] .karte h3 { color:var(--blau); font-weight:800; }
+html[data-stil="B"] input[type=text], html[data-stil="B"] textarea, html[data-stil="B"] select { background:#fff; color:#111; border:2px solid #111; }
+html[data-stil="B"] .toast { background:#fff; color:#111; border:3px solid #111; box-shadow:4px 4px 0 #111; }
+html[data-stil="B"] .entwurf { background:#fff; border-top:3px solid #111; }
+html[data-stil="B"] .sw i { background:#ddd; box-shadow:inset 0 0 0 2px #111; }
+html[data-stil="B"] .pille { background:var(--grund); border:1.5px solid #111; color:#111; }
+html[data-stil="B"] .kachel.rueck { background:var(--blau) radial-gradient(rgba(255,255,255,.35) 22%,transparent 24%) 0 0/9px 9px; }
+html[data-stil="B"] .kachel.rueck span { background:#fff; color:var(--haupt); border:3px solid #111; font-family:"Bangers",cursive; }
+html[data-stil="B"] .badge.top { color:#fff; }
+
+/* ---- C · Neon-Motel bei Nacht (dunkel) ---- */
+html[data-stil="C"] { --nacht:#1c1230; --nacht2:#2d1a3f; --neon:#ff5fa2; --neon2:#5ff2d4; --creme:#f7ecd6; }
+html[data-stil="C"][data-saison="fr"] { --neon:#ff7fb6; --neon2:#a6f5a0; --nacht2:#2a1d3d; }
+html[data-stil="C"][data-saison="so"] { --neon:#ff6a5f; --neon2:#41e3f0; --nacht:#12203a; --nacht2:#1d2f52; }
+html[data-stil="C"][data-saison="he"] { --neon:#ffb347; --neon2:#ff6b6b; --nacht:#24130f; --nacht2:#3b1d17; }
+html[data-stil="C"][data-saison="wi"] { --neon:#ff4d6d; --neon2:#9fe4ff; --nacht:#0f1a2c; --nacht2:#1a2944; }
+html[data-stil="C"] { --bg:var(--nacht); --text:var(--creme); --leise:rgba(247,236,214,.65); --linie:rgba(247,236,214,.16); --flaeche:rgba(247,236,214,.06); --gold:var(--neon); --gold2:var(--neon); --akzent:var(--neon2); }
+html[data-stil="C"] #hg { background:radial-gradient(rgba(255,255,255,.05) 20%,transparent 22%) 0 0/10px 10px, linear-gradient(170deg,var(--nacht2),var(--nacht)); }
+html[data-stil="C"] .kopf { background:color-mix(in srgb,var(--nacht) 90%,transparent); }
+html[data-stil="C"] .titel { font-family:"Pacifico",cursive; letter-spacing:0; font-size:1.35rem; color:#fff; text-shadow:0 0 4px var(--neon),0 0 12px var(--neon),0 0 22px var(--neon); }
+html[data-stil="C"] h2, html[data-stil="C"] .blatt h3, html[data-stil="C"] .hilfe h3 { font-family:"Pacifico",cursive; letter-spacing:0; color:#fff; text-shadow:0 0 6px var(--neon),0 0 14px var(--neon); }
+html[data-stil="C"] .credits { background:transparent; border:1.5px solid var(--neon2); color:var(--neon2); box-shadow:0 0 8px var(--neon2) inset; }
+html[data-stil="C"] .leiste { background:color-mix(in srgb,var(--nacht) 94%,transparent); }
+html[data-stil="C"] .leiste button.an { color:var(--neon); text-shadow:0 0 8px var(--neon); }
+html[data-stil="C"] .leiste .mitte .knubbel { background:var(--neon); color:var(--nacht); box-shadow:0 0 0 4px var(--nacht), 0 0 22px var(--neon); }
+html[data-stil="C"] .modus button.an { background:var(--neon); color:var(--nacht); box-shadow:0 0 14px var(--neon); }
+html[data-stil="C"] .katwahl-punkte i { box-shadow:0 0 0 2px var(--nacht); }
+html[data-stil="C"] .automat { background:var(--creme); box-shadow:0 0 0 3px var(--neon), 0 0 26px var(--neon); }
+html[data-stil="C"] .automat.gold { box-shadow:0 0 0 4px var(--gold2,#f5dc85), 0 0 34px #f5dc85; }
+html[data-stil="C"] .schild { font-family:"Pacifico",cursive; letter-spacing:0; font-size:1.1rem; color:var(--nacht2); text-shadow:none; }
+html[data-stil="C"] .lichter i { background:var(--neon); box-shadow:0 0 6px var(--neon); }
+html[data-stil="C"] .fenster-reihe { background:transparent; box-shadow:none; padding:4px; }
+html[data-stil="C"] .fenster { border:3px solid #1a1a1a; border-radius:6px; box-shadow:3px 3px 0 #1a1a1a; }
+html[data-stil="C"] .fenster::after { background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 20%,transparent 80%,rgba(0,0,0,.2)); }
+html[data-stil="C"] .dreh, html[data-stil="C"] .knopf.gold, html[data-stil="C"] .sp-knopf { background:var(--neon2); color:var(--nacht); border:0; box-shadow:0 0 18px var(--neon2); }
+html[data-stil="C"] .dreh span { font-family:"Pacifico",cursive; text-transform:none; letter-spacing:0; font-size:1.45rem; }
+html[data-stil="C"] .blatt { background:var(--nacht2); }
+html[data-stil="C"] input[type=text], html[data-stil="C"] textarea, html[data-stil="C"] select { background:rgba(0,0,0,.25); }
+html[data-stil="C"] .toast { background:var(--nacht2); border-color:var(--neon); color:var(--creme); box-shadow:0 0 16px var(--neon); }
+html[data-stil="C"] .entwurf { background:var(--nacht2); }
+html[data-stil="C"] .kachel.rueck { background:repeating-linear-gradient(45deg,var(--nacht2) 0 7px,var(--nacht) 7px 14px); }
+html[data-stil="C"] .kachel.rueck span { border-color:var(--neon); color:#fff; box-shadow:0 0 14px var(--neon); font-family:"Pacifico",cursive; }
+html[data-stil="C"] .option b, html[data-stil="C"] .link { color:var(--neon2); }
+
+/* Sperrbildschirm folgt dem Stil */
+html[data-stil="A"] #sperre { background:var(--grund); color:var(--dunkel); }
+html[data-stil="A"] .sp-titel { font-family:"Pacifico",cursive; color:var(--haupt); letter-spacing:0; }
+html[data-stil="A"] .cs-taste { background:#fff; color:var(--dunkel); border:2px solid var(--dunkel); }
+html[data-stil="A"] .cs-punkt { border-color:var(--dunkel); }
+html[data-stil="A"] .sp-knopf.zweit { background:#fff; color:var(--dunkel); border-color:var(--dunkel); box-shadow:none; }
+html[data-stil="A"] #sperre input[type=text] { background:#fff; color:var(--dunkel); border-color:var(--dunkel); }
+html[data-stil="B"] #sperre { background:var(--grund) radial-gradient(var(--punkt) 22%,transparent 24%) 0 0/12px 12px; color:#111; }
+html[data-stil="B"] .sp-titel { font-family:"Bangers",cursive; color:var(--haupt); -webkit-text-stroke:1px #111; text-shadow:3px 3px 0 #111; letter-spacing:1px; font-size:2.4rem; }
+html[data-stil="B"] .cs-taste { background:#fff; color:#111; border:3px solid #111; box-shadow:3px 3px 0 #111; }
+html[data-stil="B"] .cs-punkt { border-color:#111; }
+html[data-stil="B"] .sp-knopf.zweit { background:#fff; color:#111; }
+html[data-stil="B"] #sperre input[type=text] { background:#fff; color:#111; border:2px solid #111; }
+html[data-stil="C"] #sperre { background:radial-gradient(rgba(255,255,255,.05) 20%,transparent 22%) 0 0/10px 10px, linear-gradient(170deg,var(--nacht2),var(--nacht)); }
+html[data-stil="C"] .sp-titel { font-family:"Pacifico",cursive; letter-spacing:0; text-shadow:0 0 4px var(--neon),0 0 14px var(--neon),0 0 24px var(--neon); }
+html[data-stil="C"] .cs-punkt.voll { background:var(--neon); border-color:var(--neon); }
+html[data-stil="C"] .sp-knopf.zweit { background:transparent; color:var(--creme); box-shadow:none; border:1px solid rgba(255,255,255,.3); }
+
+
+/* ================= Optik 2: Bilder groß, Album, Momente, Deko ================= */
+/* Detailseite: Bild über die ganze Breite */
+.blatt .gross.held { width:auto; margin:-18px -18px 14px; border-radius:20px 20px 0 0; box-shadow:none; position:relative; }
+.blatt .gross.held .kachel { aspect-ratio:1; }
+.blatt .gross.held.top { box-shadow:inset 0 0 0 4px var(--gold); }
+html[data-stil="A"] .blatt .gross.held { margin:-6px -6px 14px; border:8px solid #fff; border-bottom-width:26px; border-radius:6px; box-shadow:0 6px 18px rgba(59,42,36,.25); transform:rotate(-1deg); }
+html[data-stil="B"] .blatt .gross.held { margin:0 0 16px; border:4px solid #111; border-radius:6px; box-shadow:6px 6px 0 #111; }
+html[data-stil="C"] .blatt .gross.held { margin:0 0 16px; border-radius:14px; border:3px solid var(--creme); box-shadow:0 0 0 3px var(--neon), 0 0 22px var(--neon); }
+
+/* Fotoalbum (Erlebt und Matches) */
+.albumtitel { margin:18px 0 10px; font-size:.78rem; letter-spacing:1.6px; text-transform:uppercase; color:var(--gold); font-weight:600; }
+html[data-stil="B"] .albumtitel { font-family:"Bangers",cursive; font-size:1.3rem; letter-spacing:1px; color:var(--haupt); text-transform:none; }
+html[data-stil="A"] .albumtitel, html[data-stil="C"] .albumtitel { font-family:"Pacifico",cursive; font-size:1.15rem; letter-spacing:0; text-transform:none; }
+.album { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:0 0 14px; }
+.album-karte { border:1px solid var(--linie); background:var(--flaeche); border-radius:14px; overflow:hidden; cursor:pointer; text-align:left; display:flex; flex-direction:column; }
+.album-karte .kachel b { font-size:2.4rem; }
+.album-karte .unterschrift { padding:7px 9px 9px; font-size:.76rem; line-height:1.35; }
+.album-karte .unterschrift .txt { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:.8rem; }
+.album-karte .unterschrift .meta { color:var(--leise); font-size:.7rem; margin-bottom:3px; }
+.album-karte .unterschrift .zeilchen { display:flex; flex-wrap:wrap; gap:4px 8px; margin-top:5px; align-items:center; }
+.album-karte.gold { border-color:var(--gold); box-shadow:0 0 0 2px var(--gold), 0 0 16px rgba(212,175,55,.45); }
+.album-karte .stempel { position:absolute; top:6px; left:6px; z-index:3; padding:2px 8px; border-radius:10px; font-size:.68rem; font-weight:700; background:var(--gold); color:#1a1405; }
+.album-karte .bildteil { position:relative; }
+html[data-stil="A"] .album-karte { background:#fff; border:0; border-radius:4px; padding:7px 7px 0; box-shadow:0 4px 12px rgba(59,42,36,.22); }
+html[data-stil="A"] .album-karte:nth-child(odd) { transform:rotate(-1.4deg); } html[data-stil="A"] .album-karte:nth-child(even) { transform:rotate(1.1deg); }
+html[data-stil="A"] .album-karte .unterschrift .txt { font-family:"Pacifico",cursive; font-size:.78rem; line-height:1.45; color:var(--dunkel); }
+html[data-stil="A"] .album-karte.gold { box-shadow:0 0 0 3px var(--gold), 0 4px 12px rgba(59,42,36,.22); }
+html[data-stil="B"] .album-karte { background:#fff; border:3px solid #111; border-radius:6px; box-shadow:4px 4px 0 #111; }
+html[data-stil="B"] .album-karte .bildteil { border-bottom:3px solid #111; }
+html[data-stil="B"] .album-karte.gold { box-shadow:4px 4px 0 #111, 0 0 0 3px var(--gold); }
+html[data-stil="C"] .album-karte { background:rgba(247,236,214,.06); border:1px solid rgba(247,236,214,.22); }
+html[data-stil="C"] .album-karte.gold { border-color:#f5dc85; box-shadow:0 0 0 2px #f5dc85, 0 0 18px rgba(245,220,133,.6); }
+
+/* Kategorie-Kacheln passend zum Stil */
+html[data-stil="A"] .kachel { background:radial-gradient(circle,rgba(59,42,36,.16) 1.2px,transparent 1.7px) 0 0/8px 8px, linear-gradient(135deg,color-mix(in srgb,var(--k) 60%,#fff6dc),color-mix(in srgb,var(--k) 85%,#3b2a24)); }
+html[data-stil="B"] .kachel { background:radial-gradient(circle,rgba(0,0,0,.3) 1.4px,transparent 1.9px) 0 0/7px 7px, color-mix(in srgb,var(--k) 90%,#fff); }
+html[data-stil="B"] .kachel small { color:#fff; text-shadow:1px 1px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111; }
+html[data-stil="C"] .kachel { background:radial-gradient(circle,rgba(255,255,255,.16) 1.2px,transparent 1.7px) 0 0/8px 8px, linear-gradient(135deg,color-mix(in srgb,var(--k) 80%,#fff 8%),color-mix(in srgb,var(--k) 35%,var(--nacht))); box-shadow:inset 0 0 18px color-mix(in srgb,var(--k) 60%,transparent); }
+
+/* Leiste: Symbole kräftiger in Pop-Art-Stilen */
+html[data-stil="A"] .leiste button svg, html[data-stil="B"] .leiste button svg { stroke-width:2.4; }
+html[data-stil="B"] .leiste button.an svg { fill:var(--grund); }
+html[data-stil="A"] .leiste button.an svg { fill:color-mix(in srgb,var(--haupt) 20%,transparent); }
+
+/* Gemeinsam: Anwesenheit als Schild */
+html[data-stil="A"] .gemzeile .da { background:var(--haupt); color:#fff; padding:2px 10px; border-radius:12px; font-weight:700; }
+html[data-stil="B"] .gemzeile .da { background:#fff; color:#111; border:2.5px solid #111; padding:2px 10px; border-radius:14px; box-shadow:3px 3px 0 #111; font-weight:800; }
+html[data-stil="C"] .gemzeile .da { color:#fff; text-shadow:0 0 4px var(--neon2),0 0 12px var(--neon2); font-weight:700; animation:flacker 3s infinite; }
+@keyframes flacker { 0%,92%,100% { opacity:1; } 94% { opacity:.35; } 96% { opacity:1; } 97% { opacity:.5; } }
+
+/* Jackpot-Moment */
+.moment { position:fixed; z-index:95; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+.moment .schrift { animation:momentRein .5s cubic-bezier(.2,1.6,.4,1) both, momentRaus .5s ease 1.3s forwards; text-align:center; }
+@keyframes momentRein { from { transform:scale(.2) rotate(-12deg); opacity:0; } }
+@keyframes momentRaus { to { transform:scale(1.15); opacity:0; } }
+.moment.K .schrift { font-family:Georgia,serif; font-size:2.4rem; letter-spacing:.12em; color:#f5dc85; text-shadow:0 0 14px #d4af37, 0 0 30px #d4af37; }
+.moment.A .schrift { font-family:"Pacifico",cursive; font-size:2.8rem; color:#fff; text-shadow:3px 3px 0 var(--haupt), 6px 6px 0 #3b2a24; }
+.moment.B .schrift { width:240px; height:170px; display:grid; place-items:center; font-family:"Bangers",cursive; font-size:3.4rem; letter-spacing:2px; color:var(--haupt); -webkit-text-stroke:2px #111; text-shadow:4px 4px 0 #111;
+  background:#ffe14d; clip-path:polygon(50% 0%,61% 22%,85% 8%,78% 34%,100% 40%,80% 56%,96% 80%,70% 74%,62% 100%,48% 80%,30% 98%,28% 72%,2% 82%,18% 58%,0% 38%,24% 32%,14% 6%,40% 20%); }
+.moment.C .schrift { font-family:"Pacifico",cursive; font-size:3rem; color:#fff; text-shadow:0 0 6px var(--neon),0 0 16px var(--neon),0 0 32px var(--neon); animation:momentRein .4s ease both, neonFlacker .9s steps(1) .4s, momentRaus .5s ease 1.4s forwards; }
+@keyframes neonFlacker { 0% { opacity:1; } 15% { opacity:.2; } 25% { opacity:1; } 40% { opacity:.4; } 50%,100% { opacity:1; } }
+.automat.feier .lichter i { animation-duration:.22s; opacity:1; }
+.konfetti { position:fixed; top:-30px; z-index:96; pointer-events:none; font-size:20px; animation:fallen linear forwards; }
+@keyframes fallen { to { transform:translateY(110vh) rotate(var(--dreh,360deg)); } }
+
+/* Jahreszeit-Deko im Hintergrund */
+#deko { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+#deko i { position:absolute; top:-30px; font-style:normal; opacity:.32; animation:schweben linear infinite; }
+@keyframes schweben { to { transform:translate(var(--dx,30px),110vh) rotate(var(--dreh,200deg)); } }
+html[data-stil="B"] #deko i, html[data-stil="A"] #deko i { opacity:.45; }
+@media (prefers-reduced-motion: reduce) { #deko, .konfetti { display:none; } .moment .schrift { animation:none; } }
+
+/* Auswahl in den Einstellungen */
+.stilwahl { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.stilwahl button { border:2px solid var(--linie); border-radius:14px; padding:0 0 8px; overflow:hidden; cursor:pointer; background:var(--flaeche); color:var(--text); font-size:.82rem; font-weight:600; }
+.stilwahl button.an { border-color:var(--gold); box-shadow:0 0 0 2px var(--gold); }
+.stilwahl .muster { height:58px; margin-bottom:6px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
+.stilwahl .mK { background:linear-gradient(180deg,#2b1a30,#120c16); color:#f5dc85; font-family:Georgia,serif; letter-spacing:.1em; }
+.stilwahl .mA { background:#f6eedb; color:#d6283a; font-family:"Pacifico",cursive; border-bottom:6px solid; border-image:repeating-linear-gradient(90deg,#111 0 8px,#fff 8px 16px) 6; }
+.stilwahl .mB { background:#ffe14d radial-gradient(#f2b705 22%,transparent 24%) 0 0/10px 10px; color:#e4202a; font-family:"Bangers",cursive; font-size:1.6rem; -webkit-text-stroke:1px #111; text-shadow:2px 2px 0 #111; }
+.stilwahl .mC { background:#1c1230; color:#fff; font-family:"Pacifico",cursive; text-shadow:0 0 4px #ff5fa2,0 0 12px #ff5fa2; }
 </style>
 </head>
 <body>
-<div id="hg"></div>
+<div id="hg"></div><div id="deko"></div>
+<script>
+// Aussehen: gewählter Stil (pro Gerät) und aktuelle Jahreszeit; läuft vor allem anderen, damit nichts aufblitzt
+(function () {
+  try {
+    const cfg = window.APP_CONFIG || {}, pre = "jfu-" + (cfg.umgebung === "live" ? "live" : "test") + "-";
+    const d = new Date(), m = d.getMonth(), std = d.getHours();
+    let st = localStorage.getItem(pre + "stil") || "K";
+    if (localStorage.getItem(pre + "nacht") === "1" && (std >= 21 || std < 7)) st = "C";
+    document.documentElement.dataset.stil = st;
+    document.documentElement.dataset.saison = m >= 2 && m <= 4 ? "fr" : m >= 5 && m <= 7 ? "so" : m >= 8 && m <= 10 ? "he" : "wi";
+  } catch (e) {}
+})();
+</script>
 <header class="kopf"><div class="kopf-in">
   <button type="button" class="rund" aria-label="So funktioniert's" onclick="location.hash='#hilfe'">?</button>
   <div class="titel">Jackpot für uns</div>
@@ -300,7 +538,7 @@ body.hatentwurf { padding-bottom:calc(var(--nh) + 90px); }
 const CFG = Object.assign({ umgebung: "test", worker: "" }, window.APP_CONFIG || {});
 const TEST = CFG.umgebung !== "live";
 const P = "jfu-" + (TEST ? "test" : "live") + "-";       // eigener Speicher je Umgebung
-const APP_STAND = "Grundgerüst 11 · Bilder bleiben auf dem Handy";
+const APP_STAND = "Grundgerüst 14 · Album und Momente";
 const STD_KAT = ["Vorfreude & Verführung", "Spiel & Abenteuer", "Hingabe & Intensität", "Wild & Leidenschaftlich"];
 const KAT_FARBE = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c"];
 const KAT_ZEICHEN = ["💋", "🎲", "🕯️", "🔥"];
@@ -518,7 +756,7 @@ function gemZeigen() {
     S.lokal.gNr[ich] = g.nr; speichern();
     DREHT = true; $("ergebnis").innerHTML = "";
     const kn = $("drehKnopf"); if (kn) kn.disabled = true;
-    animiere(g.walzen).then(() => { DREHT = false; if (seite() === "slots") zeichne(); });
+    animiere(g.walzen).then(() => { DREHT = false; if (seite() === "slots") { zeichne(); momentNachDreh(g.walzen); } });
     return;
   }
   if (g) S.lokal.gNr[ich] = Math.max(S.lokal.gNr[ich] || 0, g.nr || 0);
@@ -578,7 +816,7 @@ async function drehenG() {
   kopfZeichnen();
   await animiere(S.gem.g.walzen);
   DREHT = false;
-  if (seite() === "slots") zeichne();
+  if (seite() === "slots") { zeichne(); momentNachDreh(S.gem.g.walzen); }
 }
 // Still antippen: sichtbar wird es erst, wenn ihr euch einig seid
 async function gTippen(aid) {
@@ -590,6 +828,7 @@ async function gTippen(aid) {
   } else { g.tipp = g.tipp || {}; g.tipp[ichP()] = neu; g.einig = gEinig(g); speichern(); zeichne(); }
   const jetzt = gEinig(gErgebnis() || {});
   haptik(jetzt && jetzt !== vorher ? 40 : 10);
+  if (jetzt && jetzt !== vorher) konfetti();
   if (!jetzt) toast(neu ? "Still gemerkt 🤫" : "Nicht mehr angetippt");
 }
 function kosten() { if (S.gratis[ichP()] !== tagKey()) return "gratis"; return S.credits > 0 ? "credit" : "leer"; }
@@ -634,8 +873,8 @@ function bildSuchen(b) {
   return new Promise(ok => {
     let i = BILD_EXT[b] ? Math.max(0, BILD_ENDUNGEN.indexOf(BILD_EXT[b])) : 0;
     const img = new Image();
-    img.onload = () => { delete BILD_FEHLT[b]; lsSet(P + "bildfehlt", BILD_FEHLT); BILD_EXT[b] = BILD_ENDUNGEN[i]; lsSet(P + "bildext", BILD_EXT); bildVerkleinern(img, b).then(() => ok(true)); };
-    img.onerror = () => { i++; if (i >= BILD_ENDUNGEN.length) { BILD_FEHLT[b] = Date.now(); lsSet(P + "bildfehlt", BILD_FEHLT); return ok(false); } img.src = "bilder/" + encodeURIComponent(b) + "." + BILD_ENDUNGEN[i]; };
+    img.onload = () => { delete BILD_FEHLT[b]; BILD_EXT[b] = BILD_ENDUNGEN[i]; lsSet(P + "bildext", BILD_EXT); bildVerkleinern(img, b).then(() => ok(true)); };
+    img.onerror = () => { i++; if (i >= BILD_ENDUNGEN.length) { BILD_FEHLT[b] = Date.now(); return ok(false); } img.src = "bilder/" + encodeURIComponent(b) + "." + BILD_ENDUNGEN[i]; };
     img.src = "bilder/" + encodeURIComponent(b) + "." + BILD_ENDUNGEN[i];
   });
 }
@@ -652,20 +891,81 @@ async function bilderNeu() {
   try { await caches.delete(BILD_CACHE); } catch (e) {}
   Object.keys(KLEIN).forEach(k => { URL.revokeObjectURL(KLEIN[k]); delete KLEIN[k]; });
   Object.keys(BILD_EXT).forEach(k => delete BILD_EXT[k]); lsSet(P + "bildext", BILD_EXT);
-  Object.keys(BILD_FEHLT).forEach(k => delete BILD_FEHLT[k]); lsSet(P + "bildfehlt", BILD_FEHLT);
+  Object.keys(BILD_FEHLT).forEach(k => delete BILD_FEHLT[k]); 
   toast("Bilder werden neu geladen."); zeichne();
 }
-// Noch nicht hochgeladene Bilder nicht bei jedem Anzeigen neu suchen: 2 Stunden Ruhe (oder „Alle Bilder jetzt laden“)
-const BILD_FEHLT = lsGet(P + "bildfehlt", {}) || {};
+// Noch nicht hochgeladene Bilder nur einmal je App-Start suchen (nicht bei jedem Anzeigen). Beim nächsten Öffnen wird neu geschaut.
+const BILD_FEHLT = {}; try { localStorage.removeItem(P + "bildfehlt"); } catch (e) {}
+// ---- Aussehen ----
+function stil() { return document.documentElement.dataset.stil || "K"; }
+function stilGewaehlt() { try { return localStorage.getItem(P + "stil") || "K"; } catch (e) { return "K"; } }
+function nachtAn() { try { return localStorage.getItem(P + "nacht") === "1"; } catch (e) { return false; } }
+function istNacht() { const h = new Date().getHours(); return h >= 21 || h < 7; }
+const STIL_FARBE = { K: "#07060b", A: "#f6eedb", B: "#ffe14d", C: "#1c1230" };
+// Wirksamer Stil: der gewählte, nachts (21–7 Uhr) auf Wunsch das Neon-Motel
+function stilAnwenden() {
+  const x = nachtAn() && istNacht() ? "C" : stilGewaehlt(), alt = stil();
+  document.documentElement.dataset.stil = x;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = STIL_FARBE[x] || "#07060b";
+  return x !== alt;
+}
+function stilSetzen(x) { try { localStorage.setItem(P + "stil", x); } catch (e) {} stilAnwenden(); haptik(10); zeichne(); }
+function nachtSetzen(an) { try { localStorage.setItem(P + "nacht", an ? "1" : "0"); } catch (e) {} stilAnwenden(); zeichne(); }
+function saisonTest(x) { document.documentElement.dataset.saison = x; dekoBauen(); zeichne(); }
+function dekoAn() { try { return localStorage.getItem(P + "deko") !== "0"; } catch (e) { return true; } }
+function dekoSetzen(an) { try { localStorage.setItem(P + "deko", an ? "1" : "0"); } catch (e) {} dekoBauen(); zeichne(); }
+const SAISON_ZEICHEN = { fr: ["🌸", "🌼", "🌸"], so: ["🍒", "✨", "🍒"], he: ["🍂", "🍁", "🍂"], wi: ["❄️", "❄", "✨"] };
+// Ein paar langsam schwebende Zeichen der Jahreszeit im Hintergrund
+function dekoBauen() {
+  const d = $("deko"); if (!d) return;
+  d.innerHTML = "";
+  if (!dekoAn() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const z = SAISON_ZEICHEN[document.documentElement.dataset.saison] || SAISON_ZEICHEN.wi;
+  let h = "";
+  for (let i = 0; i < 14; i++) {
+    const dauer = 16 + Math.random() * 18, gr = 12 + Math.random() * 12;
+    h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + gr.toFixed(0) + 'px;animation-duration:' + dauer.toFixed(1) + 's;animation-delay:-' + (Math.random() * dauer).toFixed(1) + 's;--dx:' + (Math.random() * 80 - 40).toFixed(0) + 'px;--dreh:' + (Math.random() * 400 - 200).toFixed(0) + 'deg">' + z[i % z.length] + '</i>';
+  }
+  d.innerHTML = h;
+}
+stilAnwenden(); dekoBauen();
+setInterval(() => { if (stilAnwenden() && S) zeichne(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && stilAnwenden() && S) zeichne(); });
+
+// ---- Jackpot-Moment nach dem Drehen ----
+const MOMENT_WORTE = { K: ["JACKPOT"], A: ["Jackpot!", "Oh là là!", "Ooh!"], B: ["POW!", "BÄM!", "WOW!", "ZACK!"], C: ["Jackpot", "Oh yes", "Hot!"] };
+function moment(gross) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const au = $("automat"); if (!au) return;
+  const r = au.getBoundingClientRect(), st = stil(), worte = MOMENT_WORTE[st] || MOMENT_WORTE.K;
+  const d = document.createElement("div"); d.className = "moment " + st;
+  d.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px";
+  d.innerHTML = '<div class="schrift">' + esc(gross && st !== "B" ? worte[0] : worte[zufall(worte.length)]) + '</div>';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2000);
+  au.classList.add("feier"); setTimeout(() => au.classList.remove("feier"), 1600);
+  if (gross) konfetti();
+}
+function konfetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const z = SAISON_ZEICHEN[document.documentElement.dataset.saison] || SAISON_ZEICHEN.wi;
+  for (let i = 0; i < 26; i++) {
+    const k = document.createElement("span"); k.className = "konfetti"; k.textContent = z[i % z.length];
+    const dauer = 1.6 + Math.random() * 1.4;
+    k.style.cssText = "left:" + (Math.random() * 100).toFixed(1) + "vw;font-size:" + (16 + Math.random() * 14).toFixed(0) + "px;animation-duration:" + dauer.toFixed(2) + "s;animation-delay:" + (Math.random() * .5).toFixed(2) + "s;--dreh:" + (Math.random() * 720 - 360).toFixed(0) + "deg";
+    document.body.appendChild(k); setTimeout(() => k.remove(), (dauer + .6) * 1000);
+  }
+}
+// Großer Moment: ein Top-Match dabei oder dreimal dasselbe
+function momentNachDreh(w) { const ids = [...new Set(w)]; moment(ids.length === 1 || w.some(id => aufgabe(id) && istTop(aufgabe(id)))); }
 function bildImg(bild) {
   if (KLEIN[bild]) return '<img src="' + KLEIN[bild] + '" alt="">';
-  if (BILD_FEHLT[bild] && Date.now() - BILD_FEHLT[bild] < 2 * 3600e3) return "";
+  if (BILD_FEHLT[bild]) return "";
   const e = BILD_EXT[bild], i = e ? Math.max(0, BILD_ENDUNGEN.indexOf(e)) : 0;
   return '<img src="bilder/' + encodeURIComponent(bild) + '.' + BILD_ENDUNGEN[i] + '" data-b="' + esc(bild) + '" data-v="' + i + '" alt="" onerror="bildAusweich(this)" onload="bildGut(this)">';
 }
 function bildAusweich(img) {
   const i = Number(img.dataset.v || 0) + 1;
-  if (i >= BILD_ENDUNGEN.length) { const b = img.dataset.b; if (BILD_EXT[b]) { delete BILD_EXT[b]; lsSet(P + "bildext", BILD_EXT); } if (b) { BILD_FEHLT[b] = Date.now(); lsSet(P + "bildfehlt", BILD_FEHLT); } img.remove(); return; }
+  if (i >= BILD_ENDUNGEN.length) { const b = img.dataset.b; if (BILD_EXT[b]) { delete BILD_EXT[b]; lsSet(P + "bildext", BILD_EXT); } if (b) { BILD_FEHLT[b] = Date.now(); } img.remove(); return; }
   img.dataset.v = i; img.src = img.src.replace(/\.[a-z]+$/i, "." + BILD_ENDUNGEN[i]);
 }
 function bildGut(img) { const b = img.dataset.b, e = BILD_ENDUNGEN[Number(img.dataset.v || 0)]; if (!b) return; if (BILD_EXT[b] !== e) { BILD_EXT[b] = e; lsSet(P + "bildext", BILD_EXT); } bildVerkleinern(img, b); }
@@ -819,7 +1119,7 @@ async function drehen() {
   kopfZeichnen();
   await animiere(w);
   DREHT = false;
-  if (seite() === "slots") zeichne();
+  if (seite() === "slots") { zeichne(); momentNachDreh(w); }
 }
 function leerHinweis() { blatt('<h3>Für heute ist Schluss mit Drehen</h3><p style="line-height:1.6">' + esc(LEER_TEXT) + '</p><button type="button" class="knopf gold breit" onclick="blattZu()">Alles klar</button>'); }
 function animiere(w) {
@@ -849,7 +1149,7 @@ function detail(id) {
   const a = aufgabe(id); if (!a) return;
   const st = paarStatus(a), wieder = S.erlebnisse.some(e => e.aufgabe === id && e.wieder && (e.wieder.A || e.wieder.B));
   const anzahl = erlebnisse(id).length, offen = S.erlebnisse.find(e => e.aufgabe === id && !bestaetigt(e));
-  blatt('<div class="gross">' + kachelHtml(id) + '</div>' +
+  blatt('<div class="gross held' + (st === "top" ? " top" : "") + '">' + kachelHtml(id) + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center">' +
     katsVon(a).map(id => '<span class="pille" style="background:' + kat(id).farbe + '33">' + kat(id).zeichen + " " + esc(kat(id).name) + '</span>').join("") + jzHtml(a) +
     (st === "top" ? '<span class="badge top">🌟 Top-Match</span>' : st === "match" ? '<span class="badge match">💛 Match</span>' : "") + (wieder ? '<span class="pille">♥ will ich wieder</span>' : "") + (wunschBeide(id) ? '<span class="badge wunsch">👀 Gemeinsamer Wunsch</span>' : "") + '</div>' +
@@ -912,6 +1212,7 @@ function bewSetzen(eid, wert) {
     const top = b.A === 1 && b.B === 1, plus = top ? 3 : 1;
     S.credits += plus;
     setTimeout(() => toast(top ? "🌟 Top-Match! +3 Credits" : "Ihr habt beide bewertet · +1 Credit"), 300);
+    if (top) setTimeout(konfetti, 350);
   } else setTimeout(() => toast("Gespeichert ✓"), 200);
   speichern(); haptik(12); blattZu(); zeichne();
 }
@@ -947,6 +1248,7 @@ async function belohnen(eid, ohne) {
     const r = await api("belohnen", { eid: eid, art: art, ohne: !!ohne });
     S.credits = r.credits; if (e) e.belohnt = true;
     if (!ohne) toast(r.schon ? "Gespeichert ✓" : art === "top" ? "🌟 Top-Match! +3 Credits" : "Ihr habt beide bewertet · +1 Credit");
+    if (!ohne && !r.schon && art === "top") konfetti();
   } catch (x) { if (x.status !== 409) opMerken("belohnen", { eid: eid, art: art }); }
   kopfZeichnen();
 }
@@ -1049,16 +1351,17 @@ function erlebtSeite(m) {
   S.erlebnisse.filter(bestaetigt).forEach(e => { zaehler[e.aufgabe] = (zaehler[e.aufgabe] || 0) + 1; if (!letzte[e.aufgabe] || letzte[e.aufgabe].am < e.am) letzte[e.aufgabe] = e; });
   const liste = Object.values(letzte).sort((x, y) => y.am - x.am);
   if (!liste.length) { m.innerHTML = h + (offen.length ? "" : '<p class="leer">Hier sammeln sich eure Momente, ganz von selbst.</p>'); return; }
-  h += liste.map(e => {
+  h += '<div class="album">' + liste.map(e => {
     const a = aufgabe(e.aufgabe); if (!a) return "";
     const b = bewVon(e.id), du = b[ich], er = b[pa], beide = du !== undefined && er !== undefined;
-    const ps = paarStatus(a), st = ps === "top" ? '<span class="badge top">🌟 Top-Match</span>' : ps === "match" ? '<span class="badge match">💛 Match</span>' : "";
-    return '<div class="zeile' + (ps === "top" ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="mini">' + kachelHtml(a.id) + '</div><div class="rumpf"><div class="meta">' + datum(e.am) + (zaehler[a.id] > 1 ? ' · ' + zaehler[a.id] + '× erlebt' : "") + ' · ' + esc(katNamen(a)) + " " + st + '</div><div class="txt">' + esc(a.text) + '</div>' +
-      '<div class="bewzeile"><span class="du">Du: ' + (du !== undefined ? BEW[du][0] + ' <button type="button" class="link" onclick="event.stopPropagation();bewertenBlatt(\'' + e.id + '\')">ändern</button>' : '<button type="button" class="link" onclick="event.stopPropagation();bewertenBlatt(\'' + e.id + '\')">Wie war\'s?</button>') + '</span>' +
-      (beide ? '<span class="partner">' + esc(name(pa)) + ': ' + BEW[er][0] + '</span>' : hat(e.id, pa) ? '<span class="partner">✓ ' + esc(name(pa)) + ' hat bewertet</span>' : "") +
-      (e.wieder && (e.wieder[ich] || (beide && e.wieder[pa])) ? '<span class="partner">♥</span>' : "") +
-      '<button type="button" class="link" onclick="event.stopPropagation();notizenBlatt(\'' + a.id + '\')">💬' + (notizenZu(a.id).length ? " " + notizenZu(a.id).length : " Notiz") + '</button></div></div></div>';
-  }).join("");
+    const ps = paarStatus(a), st = ps === "top" ? '<span class="stempel">🌟 Top-Match</span>' : ps === "match" ? '<span class="stempel" style="background:rgba(212,175,55,.85)">💛 Match</span>' : "";
+    return '<div class="album-karte' + (ps === "top" ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="bildteil">' + kachelHtml(a.id) + st + '</div><div class="unterschrift"><div class="meta">' + datum(e.am) + (zaehler[a.id] > 1 ? ' · ' + zaehler[a.id] + '×' : "") + '</div><div class="txt">' + esc(a.text) + '</div>' +
+      '<div class="zeilchen"><span>' + (du !== undefined ? BEW[du][0] : '<button type="button" class="link" onclick="event.stopPropagation();bewertenBlatt(\'' + e.id + '\')">Wie war\'s?</button>') + '</span>' +
+      (beide ? '<span class="partner">' + esc(name(pa)) + ' ' + BEW[er][0] + '</span>' : hat(e.id, pa) ? '<span class="partner">✓ ' + esc(name(pa)) + '</span>' : "") +
+      (e.wieder && (e.wieder[ich] || (beide && e.wieder[pa])) ? '<span>♥</span>' : "") +
+      '<button type="button" class="link" onclick="event.stopPropagation();notizenBlatt(\'' + a.id + '\')">💬' + (notizenZu(a.id).length ? " " + notizenZu(a.id).length : "") + '</button>' +
+      (du !== undefined ? '<button type="button" class="link" onclick="event.stopPropagation();bewertenBlatt(\'' + e.id + '\')">ändern</button>' : "") + '</div></div></div>';
+  }).join("") + '</div>';
   m.innerHTML = h;
 }
 
@@ -1075,14 +1378,14 @@ function matchesSeite(m) {
   h += katFilterHtml(MF, "MF");
   const zeile = (a, gold) => {
     const w = S.erlebnisse.filter(e => e.aufgabe === a.id && e.wieder).reduce((o, e) => { if (e.wieder.A) o.A = 1; if (e.wieder.B) o.B = 1; return o; }, {});
-    const wn = Object.keys(w).map(name).join(" & ");
     const le = letztesErl(a.id);
-    return '<div class="zeile' + (gold ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="mini">' + kachelHtml(a.id) + '</div><div class="rumpf"><div class="txt">' + esc(a.text) + '</div><div class="meta">' + esc(katNamen(a)) + (le ? ' · zuletzt ' + datum(le.am) : ' · noch nicht erlebt') + (wn ? ' · ♥ will ich wieder: ' + esc(wn) : "") + '</div></div></div>';
+    return '<div class="album-karte' + (gold ? " gold" : "") + '" onclick="detail(\'' + a.id + '\')"><div class="bildteil">' + kachelHtml(a.id) + '</div><div class="unterschrift"><div class="meta">' + (le ? "zuletzt " + datum(le.am) : "noch nicht erlebt") + (Object.keys(w).length ? " · ♥" : "") + '</div><div class="txt">' + esc(a.text) + '</div></div></div>';
   };
-  if (wl.length) h += '<div class="karte"><h3>👀 Gemeinsame Wünsche · ' + wl.length + '</h3>' + wl.map(a => zeile(a, false)).join("") + '</div>';
+  const raster = (titel, l, gold) => '<h3 class="albumtitel">' + titel + ' · ' + l.length + '</h3><div class="album">' + l.map(a => zeile(a, gold)).join("") + '</div>';
+  if (wl.length) h += raster("👀 Gemeinsame Wünsche", wl, false);
   if (!top.length && !mat.length) { m.innerHTML = h + (wl.length || MF ? (wl.length ? "" : '<p class="leer">Hier ist gerade nichts.</p>') : '<p class="leer">Noch keine Matches. Das kommt ganz von selbst.</p>'); return; }
-  if (top.length) h += '<div class="karte"><h3>🌟 Top-Matches · ' + top.length + '</h3>' + top.map(a => zeile(a, true)).join("") + '</div>';
-  if (mat.length) h += '<div class="karte"><h3>💛 Matches · ' + mat.length + '</h3>' + mat.map(a => zeile(a, false)).join("") + '</div>';
+  if (top.length) h += raster("🌟 Top-Matches", top, true);
+  if (mat.length) h += raster("💛 Matches", mat, false);
   if (topAnzahl() < 5) h += '<p class="hinweis" style="text-align:center">Ab 5 Top-Matches gibt es sie auch als eigene Kategorie in den Slots.</p>';
   m.innerHTML = h;
 }
@@ -1253,7 +1556,7 @@ function kSenden() { if (!online()) return; aesEnc(SCHLUESSEL, { kategorien: S.k
 function einstellungenSeite(m) {
   const ich = ichP(), pa = partnerP(), pp = lsGet(P + "push-" + ich, {});
   const PUSH = [["erlebt", "Erlebnis bestätigen"], ["bewertet", "Partner hat bewertet"], ["match", "Neues Match"], ["zieht", "Partner zieht gerade (gemeinsamer Modus)"], ["neu", "Neue Aufgabe hinzugefügt"], ["stimmung", "In Stimmung"], ["pause", "Heute nicht"], ["wunsch", "Gemeinsamer Wunsch"], ["notiz", "Neue Notiz"], ["gemeinsam", "Einladung zum gemeinsamen Drehen"], ["einig", "Ihr seid euch einig"]];
-  let h = '<h2>Einstellungen</h2><p class="unter">' + APP_STAND + (TEST ? " · TEST" : "") + '</p>';
+  let h = '<h2>Einstellungen</h2><p class="unter">' + APP_STAND + (TEST ? " · TEST" : "") + ' · <button type="button" class="link" onclick="updSuchen()">Nach neuer Version suchen</button></p>';
   h += '<div class="karte"><h3>Namen</h3><p class="hinweis" style="margin:0">Nur Spitznamen, sie werden verschlüsselt gespeichert.</p>' +
     '<label class="feld">Du</label><input type="text" id="nameIch" value="' + esc(S.namen[ich]) + '" placeholder="' + (ich === "A" ? "Person A" : "Person B") + '">' +
     '<label class="feld">Dein Partner / deine Partnerin</label><input type="text" id="namePa" value="' + esc(S.namen[pa]) + '" placeholder="' + (pa === "A" ? "Person A" : "Person B") + '">' +
@@ -1267,12 +1570,20 @@ function einstellungenSeite(m) {
     PUSH.map(p => '<label class="schalter"><span class="sw"><input type="checkbox"' + (pp[p[0]] !== false ? " checked" : "") + ' onchange="pushSetzen(\'' + p[0] + '\',this.checked)"><i></i></span>' + p[1] + '</label>').join("") +
     '<label class="schalter"><span class="sw"><input type="checkbox"' + (pp.diskret ? " checked" : "") + ' onchange="pushSetzen(\'diskret\',this.checked)"><i></i></span>Diskrete Texte (auf dem Sperrbildschirm nur „Neue Nachricht“)</label>' +
     (online() && pushAn ? '<button type="button" class="knopf breit" onclick="pushTest()">Testnachricht senden</button>' : "") + '</div>';
+  {
+    const st = stilGewaehlt(), wahl = [["K", "Klassisch", "mK", "JACKPOT"], ["A", "Diner & Jukebox", "mA", "Jackpot"], ["B", "Comic & Raster", "mB", "JACKPOT!"], ["C", "Neon-Motel", "mC", "Jackpot"]];
+    h += '<div class="karte"><h3>Aussehen</h3><div class="stilwahl">' + wahl.map(w => '<button type="button" class="' + (st === w[0] ? "an" : "") + '" onclick="stilSetzen(\'' + w[0] + '\')"><div class="muster ' + w[2] + '">' + w[3] + '</div>' + w[1] + '</button>').join("") +
+      '</div><p class="hinweis">Gilt nur auf diesem Handy, jeder kann sich seinen Stil aussuchen. Die Farben wechseln mit der Jahreszeit.</p>' +
+      '<label class="schalter"><span class="sw"><input type="checkbox"' + (nachtAn() ? " checked" : "") + ' onchange="nachtSetzen(this.checked)"><i></i></span>Abends automatisch Neon-Motel (21–7 Uhr)</label>' +
+      '<label class="schalter"><span class="sw"><input type="checkbox"' + (dekoAn() ? " checked" : "") + ' onchange="dekoSetzen(this.checked)"><i></i></span>Jahreszeit im Hintergrund (' + (SAISON_ZEICHEN[document.documentElement.dataset.saison] || ["❄️"])[0] + ')</label>' +
+      (TEST ? '<div class="knopfreihe">' + [["fr", "🌸"], ["so", "☀️"], ["he", "🍂"], ["wi", "❄️"]].map(x => '<button type="button" class="knopf' + (document.documentElement.dataset.saison === x[0] ? " an" : "") + '" onclick="saisonTest(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div><p class="hinweis">TEST: Jahreszeit vorübergehend umschalten.</p>' : "") + '</div>';
+  }
   h += '<div class="karte"><h3>Sicherheit</h3><div class="knopfreihe"><button type="button" class="knopf" onclick="pinAendern()">PIN ändern</button><button type="button" class="knopf" onclick="sperren()">Jetzt sperren</button></div><p class="hinweis">Nach 3 Minuten im Hintergrund sperrt sich die App.</p>' + bioKarte() + '</div>';
   {
     const alle = [...new Set(S.aufgaben.map(a => a.bild || String(a.nr).padStart(3, "0")))], gesp = alle.filter(b => KLEIN[b]).length;
     h += '<div class="karte"><h3>Bilder</h3><p class="hinweis" style="margin:0">' + gesp + ' von ' + alle.length + ' Bildern sind verkleinert auf diesem Handy gespeichert und erscheinen sofort.</p>' +
       '<div class="knopfreihe"><button type="button" class="knopf" onclick="bilderAlleLaden()">Alle Bilder jetzt laden</button><button type="button" class="knopf" onclick="bilderNeu()">Bilder neu laden</button></div>' +
-      '<p class="hinweis">Neu hochgeladene Bilder erscheinen spätestens nach 2 Stunden, sofort mit „Alle Bilder jetzt laden“. „Bilder neu laden“ braucht ihr nur, wenn ein Bild im Repo ausgetauscht wurde.</p></div>';
+      '<p class="hinweis">Neu hochgeladene Bilder erscheinen, sobald ihr die App neu öffnet, oder sofort mit „Alle Bilder jetzt laden“. „Bilder neu laden“ braucht ihr nur, wenn ein Bild im Repo ausgetauscht wurde.</p></div>';
   }
   h += '<div class="karte"><h3>Aufgaben exportieren</h3><p class="hinweis" style="margin:0">Alle gespeicherten Aufgaben mit ihren Kategorien. Die JSON-Datei lässt sich in der anderen Version (TEST oder LIVE) wieder importieren, die CSV-Datei öffnet sich als Tabelle.</p>' +
     '<div class="knopfreihe"><button type="button" class="knopf" onclick="exportieren(\'json\')">Als JSON</button><button type="button" class="knopf" onclick="exportieren(\'csv\')">Als Tabelle (CSV)</button></div><p class="hinweis">Die Datei ist <b>nicht verschlüsselt</b>. Nur aufs Handy, nicht ins Repo, und nach dem Import löschen.</p></div>';
@@ -1760,6 +2071,7 @@ async function bioEntsperren(still) {
 let verstecktSeit = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { verstecktSeit = Date.now(); spJetzt(); liveStop(); }
+  else if (verstecktSeit && Date.now() - verstecktSeit > 10 * 60e3) Object.keys(BILD_FEHLT).forEach(k => delete BILD_FEHLT[k]);
   else {
     if (S && verstecktSeit && Date.now() - verstecktSeit > SPERR_MS) sperren();
     else if (S && !DREHT) { zeichne(); sync(); }
@@ -1859,6 +2171,16 @@ let SWREG = null;
 function updZeigen() { $("updband").style.display = "block"; }
 function updateJetzt() { if (SWREG && SWREG.waiting) SWREG.waiting.postMessage("skip"); else location.reload(); }
 function updPruefen() { if (SWREG) SWREG.update().catch(() => {}); }
+// Von Hand nach einer neuen Version fragen (statt die App ganz zu schließen)
+async function updSuchen() {
+  if (!SWREG) { toast("Das geht nur in der installierten App.", true); return; }
+  toast("Suche nach neuer Version …");
+  try { await SWREG.update(); } catch (e) { toast("Gerade keine Verbindung.", true); return; }
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  for (let i = 0; i < 20 && SWREG.installing; i++) await warte(500);
+  if (SWREG.waiting) { updZeigen(); toast("Neue Version gefunden. Oben auf das Band tippen."); }
+  else toast("Du hast schon die neueste Version ✓");
+}
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   let neuGeladen = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (neuGeladen) return; neuGeladen = true; location.reload(); });
