@@ -300,7 +300,7 @@ body.hatentwurf { padding-bottom:calc(var(--nh) + 90px); }
 const CFG = Object.assign({ umgebung: "test", worker: "" }, window.APP_CONFIG || {});
 const TEST = CFG.umgebung !== "live";
 const P = "jfu-" + (TEST ? "test" : "live") + "-";       // eigener Speicher je Umgebung
-const APP_STAND = "Grundgerüst 10 · Bilder auch .JPG/.png";
+const APP_STAND = "Grundgerüst 11 · Bilder bleiben auf dem Handy";
 const STD_KAT = ["Vorfreude & Verführung", "Spiel & Abenteuer", "Hingabe & Intensität", "Wild & Leidenschaftlich"];
 const KAT_FARBE = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c"];
 const KAT_ZEICHEN = ["💋", "🎲", "🕯️", "🔥"];
@@ -600,16 +600,75 @@ function ergebnisHeute() { const e = S.lokal.ergebnis[ichP()]; return e && e.tag
 // Die App probiert die Endungen der Reihe nach und merkt sich, welche gepasst hat.
 const BILD_ENDUNGEN = ["webp", "jpg", "jpeg", "JPG", "JPEG", "png", "PNG"];
 const BILD_EXT = lsGet(P + "bildext", {}) || {};
+// Verkleinerte Kopien (600 px, JPEG) bleiben dauerhaft auf dem Gerät, auch über neue App-Versionen hinweg
+const BILD_CACHE = P + "bilder", KLEIN = {};
+async function bilderVorbereiten() {
+  if (!window.caches) return;
+  try {
+    const c = await caches.open(BILD_CACHE);
+    for (const k of await c.keys()) {
+      const b = decodeURIComponent((k.url.split("/klein/")[1] || "")); if (!b || KLEIN[b]) continue;
+      const r = await c.match(k); if (r) KLEIN[b] = URL.createObjectURL(await r.blob());
+    }
+  } catch (e) {}
+}
+bilderVorbereiten().then(() => { try { if (S && !DREHT) zeichne(); } catch (e) {} });
+function bildVerkleinern(img, b) {
+  return new Promise(ok => {
+    try {
+      if (!img.naturalWidth || KLEIN[b]) return ok();
+      const f = Math.min(1, 600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(async blob => {
+        if (!blob) return ok();
+        KLEIN[b] = URL.createObjectURL(blob);
+        try { const ca = await caches.open(BILD_CACHE); await ca.put("klein/" + encodeURIComponent(b), new Response(blob, { headers: { "Content-Type": "image/jpeg" } })); } catch (e) {}
+        ok();
+      }, "image/jpeg", 0.82);
+    } catch (e) { ok(); }
+  });
+}
+// Ein Bild über alle Endungen suchen (für das Vorab-Laden)
+function bildSuchen(b) {
+  return new Promise(ok => {
+    let i = BILD_EXT[b] ? Math.max(0, BILD_ENDUNGEN.indexOf(BILD_EXT[b])) : 0;
+    const img = new Image();
+    img.onload = () => { delete BILD_FEHLT[b]; lsSet(P + "bildfehlt", BILD_FEHLT); BILD_EXT[b] = BILD_ENDUNGEN[i]; lsSet(P + "bildext", BILD_EXT); bildVerkleinern(img, b).then(() => ok(true)); };
+    img.onerror = () => { i++; if (i >= BILD_ENDUNGEN.length) { BILD_FEHLT[b] = Date.now(); lsSet(P + "bildfehlt", BILD_FEHLT); return ok(false); } img.src = "bilder/" + encodeURIComponent(b) + "." + BILD_ENDUNGEN[i]; };
+    img.src = "bilder/" + encodeURIComponent(b) + "." + BILD_ENDUNGEN[i];
+  });
+}
+let BILDER_LADEN = false;
+async function bilderAlleLaden() {
+  if (BILDER_LADEN) return; BILDER_LADEN = true;
+  const offen = [...new Set(S.aufgaben.map(a => a.bild || String(a.nr).padStart(3, "0")))].filter(b => !KLEIN[b]);
+  let n = 0, da = 0; toast("Lade " + offen.length + " Bilder …");
+  for (const b of offen) { if (await bildSuchen(b)) da++; n++; if (n % 20 === 0) toast(n + " von " + offen.length + " geprüft …"); }
+  BILDER_LADEN = false; toast(da + " Bilder sind jetzt auf dem Handy gespeichert ✓"); zeichne();
+}
+async function bilderNeu() {
+  if (!confirm("Alle gespeicherten Bilder löschen und neu vom Server laden?")) return;
+  try { await caches.delete(BILD_CACHE); } catch (e) {}
+  Object.keys(KLEIN).forEach(k => { URL.revokeObjectURL(KLEIN[k]); delete KLEIN[k]; });
+  Object.keys(BILD_EXT).forEach(k => delete BILD_EXT[k]); lsSet(P + "bildext", BILD_EXT);
+  Object.keys(BILD_FEHLT).forEach(k => delete BILD_FEHLT[k]); lsSet(P + "bildfehlt", BILD_FEHLT);
+  toast("Bilder werden neu geladen."); zeichne();
+}
+// Noch nicht hochgeladene Bilder nicht bei jedem Anzeigen neu suchen: 2 Stunden Ruhe (oder „Alle Bilder jetzt laden“)
+const BILD_FEHLT = lsGet(P + "bildfehlt", {}) || {};
 function bildImg(bild) {
+  if (KLEIN[bild]) return '<img src="' + KLEIN[bild] + '" alt="">';
+  if (BILD_FEHLT[bild] && Date.now() - BILD_FEHLT[bild] < 2 * 3600e3) return "";
   const e = BILD_EXT[bild], i = e ? Math.max(0, BILD_ENDUNGEN.indexOf(e)) : 0;
   return '<img src="bilder/' + encodeURIComponent(bild) + '.' + BILD_ENDUNGEN[i] + '" data-b="' + esc(bild) + '" data-v="' + i + '" alt="" onerror="bildAusweich(this)" onload="bildGut(this)">';
 }
 function bildAusweich(img) {
   const i = Number(img.dataset.v || 0) + 1;
-  if (i >= BILD_ENDUNGEN.length) { if (BILD_EXT[img.dataset.b]) { delete BILD_EXT[img.dataset.b]; lsSet(P + "bildext", BILD_EXT); } img.remove(); return; }
+  if (i >= BILD_ENDUNGEN.length) { const b = img.dataset.b; if (BILD_EXT[b]) { delete BILD_EXT[b]; lsSet(P + "bildext", BILD_EXT); } if (b) { BILD_FEHLT[b] = Date.now(); lsSet(P + "bildfehlt", BILD_FEHLT); } img.remove(); return; }
   img.dataset.v = i; img.src = img.src.replace(/\.[a-z]+$/i, "." + BILD_ENDUNGEN[i]);
 }
-function bildGut(img) { const b = img.dataset.b, e = BILD_ENDUNGEN[Number(img.dataset.v || 0)]; if (b && BILD_EXT[b] !== e) { BILD_EXT[b] = e; lsSet(P + "bildext", BILD_EXT); } }
+function bildGut(img) { const b = img.dataset.b, e = BILD_ENDUNGEN[Number(img.dataset.v || 0)]; if (!b) return; if (BILD_EXT[b] !== e) { BILD_EXT[b] = e; lsSet(P + "bildext", BILD_EXT); } bildVerkleinern(img, b); }
 function kachelHtml(id) {
   const a = id ? aufgabe(id) : null;
   if (!a) return '<div class="kachel rueck"><span>?</span></div>';
@@ -1209,6 +1268,12 @@ function einstellungenSeite(m) {
     '<label class="schalter"><span class="sw"><input type="checkbox"' + (pp.diskret ? " checked" : "") + ' onchange="pushSetzen(\'diskret\',this.checked)"><i></i></span>Diskrete Texte (auf dem Sperrbildschirm nur „Neue Nachricht“)</label>' +
     (online() && pushAn ? '<button type="button" class="knopf breit" onclick="pushTest()">Testnachricht senden</button>' : "") + '</div>';
   h += '<div class="karte"><h3>Sicherheit</h3><div class="knopfreihe"><button type="button" class="knopf" onclick="pinAendern()">PIN ändern</button><button type="button" class="knopf" onclick="sperren()">Jetzt sperren</button></div><p class="hinweis">Nach 3 Minuten im Hintergrund sperrt sich die App.</p>' + bioKarte() + '</div>';
+  {
+    const alle = [...new Set(S.aufgaben.map(a => a.bild || String(a.nr).padStart(3, "0")))], gesp = alle.filter(b => KLEIN[b]).length;
+    h += '<div class="karte"><h3>Bilder</h3><p class="hinweis" style="margin:0">' + gesp + ' von ' + alle.length + ' Bildern sind verkleinert auf diesem Handy gespeichert und erscheinen sofort.</p>' +
+      '<div class="knopfreihe"><button type="button" class="knopf" onclick="bilderAlleLaden()">Alle Bilder jetzt laden</button><button type="button" class="knopf" onclick="bilderNeu()">Bilder neu laden</button></div>' +
+      '<p class="hinweis">Neu hochgeladene Bilder erscheinen spätestens nach 2 Stunden, sofort mit „Alle Bilder jetzt laden“. „Bilder neu laden“ braucht ihr nur, wenn ein Bild im Repo ausgetauscht wurde.</p></div>';
+  }
   h += '<div class="karte"><h3>Aufgaben exportieren</h3><p class="hinweis" style="margin:0">Alle gespeicherten Aufgaben mit ihren Kategorien. Die JSON-Datei lässt sich in der anderen Version (TEST oder LIVE) wieder importieren, die CSV-Datei öffnet sich als Tabelle.</p>' +
     '<div class="knopfreihe"><button type="button" class="knopf" onclick="exportieren(\'json\')">Als JSON</button><button type="button" class="knopf" onclick="exportieren(\'csv\')">Als Tabelle (CSV)</button></div><p class="hinweis">Die Datei ist <b>nicht verschlüsselt</b>. Nur aufs Handy, nicht ins Repo, und nach dem Import löschen.</p></div>';
   h += '<div class="karte"><h3>Aufgaben importieren</h3><p class="hinweis" style="margin:0">Eine Aufgabenliste (JSON, CSV oder Text) übernehmen. Was schon vorhanden ist, wird übersprungen. Danach gilt die Liste für euch beide.</p><div class="knopfreihe"><label class="knopf">Datei auswählen …<input type="file" accept=".json,.csv,.txt" style="display:none" onchange="importieren(this)"></label></div></div>';

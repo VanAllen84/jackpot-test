@@ -1,5 +1,5 @@
 /* Jackpot für uns: Offline-Speicher. Bei jeder Änderung VERSION hochzählen. */
-const VERSION = "v10";
+const VERSION = "v11";
 const KERN = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "app-config.js"];
 
 self.addEventListener("install", function (e) {
@@ -11,19 +11,15 @@ self.addEventListener("install", function (e) {
 self.addEventListener("message", function (e) { if (e.data === "skip") self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    // Die verkleinerten Bilder der App (jfu-…) bleiben erhalten, nur alte App-Versionen werden gelöscht
+    return Promise.all(ks.filter(function (k) { return k !== VERSION && k.indexOf("jfu-") !== 0; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener("fetch", function (e) {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
-  if (/\/bilder\//.test(r.url)) {
-    // Bilder: zuerst aus dem Speicher
-    e.respondWith(caches.match(r).then(function (m) {
-      return m || fetch(r).then(function (res) { if (res.ok) { const k = res.clone(); caches.open(VERSION).then(function (c) { c.put(r, k); }); } return res; });
-    }));
-    return;
-  }
+  // Bilder: die App speichert selbst verkleinerte Kopien, die großen Originale gehen direkt übers Netz
+  if (/\/bilder\//.test(r.url)) return;
   // Seite und Dateien: zuerst Netz, ohne Netz aus dem Speicher
   e.respondWith(fetch(r).then(function (res) {
     if (res.ok) { const k = res.clone(); caches.open(VERSION).then(function (c) { c.put(r, k); }); }
