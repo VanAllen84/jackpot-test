@@ -455,15 +455,8 @@ html[data-stil="C"] .jr-map { border:1.5px solid var(--neon2); box-shadow:0 0 14
 .ruhepm { width:34px; height:38px; border-radius:10px; border:1px solid var(--linie); background:var(--flaeche); color:var(--text); font-size:1.2rem; cursor:pointer; padding:0; }
 .ruhezahl { width:58px !important; flex:none; text-align:center; font-size:1rem; font-weight:600; padding:7px 2px !important; margin:0 !important; -moz-appearance:textfield; }
 .ruhezahl::-webkit-outer-spin-button, .ruhezahl::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-.ruhewert { width:64px; flex:none; padding:7px 0; border-radius:10px; border:1px solid var(--linie); background:var(--flaeche); color:var(--text); font-size:1rem; font-weight:600; text-align:center; cursor:pointer; }
 .raeder { position:relative; display:flex; justify-content:center; gap:14px; margin:10px 0; }
 .raeder::before { content:""; position:absolute; left:20%; right:20%; top:88px; height:44px; border-radius:10px; background:rgba(212,175,55,.14); border:1px solid rgba(212,175,55,.45); pointer-events:none; }
-.rad { width:70px; height:220px; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent); -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent); }
-.rad::-webkit-scrollbar { display:none; }
-.rad-in { padding:88px 0; }
-.rad-z { height:44px; line-height:44px; text-align:center; font-size:1.5rem; color:var(--leise); scroll-snap-align:start; cursor:pointer; transition:color .15s, transform .15s; }
-.rad-z.an { color:var(--text); font-weight:700; transform:scale(1.15); }
-.radwert { text-align:center; margin:4px 0; } .radwert b { font-size:1.6rem; color:var(--gold2,#f5dc85); }
 /* Willkommen */
 .wk { text-align:center; }
 .wk-stufe { font-size:.75rem; color:var(--leise); margin:0 0 8px; }
@@ -906,7 +899,7 @@ html[data-stil="B"] #deko i, html[data-stil="A"] #deko i { opacity:.45; }
 const CFG = Object.assign({ umgebung: "test", worker: "" }, window.APP_CONFIG || {});
 const TEST = CFG.umgebung !== "live";
 const P = "jfu-" + (TEST ? "test" : "live") + "-";       // eigener Speicher je Umgebung
-const APP_STAND = "Grundgerüst 51 · Münztopf";
+const APP_STAND = "Grundgerüst 52 · Feinschliff";
 const STD_KAT = ["Vorfreude & Verführung", "Spiel & Abenteuer", "Hingabe & Intensität", "Wild & Leidenschaftlich"];
 const KAT_FARBE = ["#8b78e6", "#4fa874", "#d99b41", "#c23b4c"];
 const KAT_ZEICHEN = ["💋", "🎲", "🕯️", "🔥"];
@@ -1670,7 +1663,7 @@ function hinweise() {
   const nzT = g["nz-" + ich] || 0, nz = S.notizen.filter(n => !n.r && n.von === pa && (n.am || 0) > nzT && aufgabe(n.aufgabe)).sort((x, y) => y.am - x.am);
   if (nz.length) { const f = nz.filter(n => n.foto).length; l.push({ ic: f ? "📷" : "💬", t: nz.length === 1 ? (f ? "Neues Foto von " : "Neue Notiz von ") + esc(name(pa)) : nz.length + " neue Notizen von " + esc(name(pa)), k: esc(aufgabe(nz[0].aufgabe).text.slice(0, 60)) + (aufgabe(nz[0].aufgabe).text.length > 60 ? " …" : ""), seen: () => { g["nz-" + ich] = nz[0].am; }, go: () => notizenBlatt(nz[0].aufgabe) }); }
   const bwG = g["bw-" + ich] || [], bw = S.erlebnisse.filter(e => bestaetigt(e) && aufgabe(e.aufgabe) && bewVon(e.id)[ich] === undefined && bwG.indexOf(e.id) < 0);
-  if (bw.length) l.push({ ic: "⭐", t: bw.length === 1 ? "Ein Moment ist noch nicht bewertet" : bw.length + " Momente sind noch nicht bewertet", k: "Ganz ohne Eile, wenn dir danach ist", seen: () => { const x = g["bw-" + ich] = g["bw-" + ich] || []; bw.forEach(e => { if (x.indexOf(e.id) < 0) x.push(e.id); }); }, go: () => { ef().st = "offen"; lsSet(P + "erlebt-f", EF); location.hash = "#erlebt"; } });
+  if (bw.length) l.push({ ic: "⭐", t: bw.length === 1 ? "Ein Erlebnis ist noch nicht bewertet" : bw.length + " Erlebnisse sind noch nicht bewertet", k: "Ganz ohne Eile, wenn dir danach ist", seen: () => { const x = g["bw-" + ich] = g["bw-" + ich] || []; bw.forEach(e => { if (x.indexOf(e.id) < 0) x.push(e.id); }); }, go: () => { ef().st = "offen"; lsSet(P + "erlebt-f", EF); location.hash = "#erlebt"; } });
   return l;
 }
 function hinweiseHtml() {
@@ -1684,7 +1677,6 @@ function hinweisTipp(i) { const x = HW[i]; if (!x) return; if (x.seen) { x.seen(
 function hinweiseGesehen() { if (!HW_GEZEIGT.length || !S) return; HW_GEZEIGT.forEach(f => { try { f(); } catch (e) {} }); HW_GEZEIGT = []; speichern(); }
 window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#slots") && location.hash !== "") hinweiseGesehen(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) hinweiseGesehen(); });
-function stimmungGesehen() { S.lokal.gesehen["st-" + ichP()] = S.stimmung.ts; speichern(); zeichne(); }
 
 async function drehen() {
   if (DREHT || pauseAktiv()) return;
@@ -2132,7 +2124,7 @@ function fotoGross(fid) {
 // ---------- Erlebt ----------
 function erlebtSeite(m) {
   const ich = ichP(), pa = partnerP();
-  let h = '<h2>Unsere Momente</h2><p class="unter">Was ihr zusammen erlebt habt.</p>';
+  let h = '<h2>Unsere Erlebnisse</h2><p class="unter">Was ihr zusammen erlebt habt.</p>';
   const offen = S.erlebnisse.filter(e => !bestaetigt(e) && aufgabe(e.aufgabe)).sort((x, y) => y.am - x.am);
   const zuBest = offen.filter(e => !(e.best && e.best[ich])).length;
   if (offen.length) h += '<div class="karte"><h3>Gerade erlebt</h3>' + (zuBest > 1 ? '<button type="button" class="knopf gold breit" style="margin:0 0 10px" onclick="alleBestaetigen()">✓ Alle bestätigen (' + zuBest + ')</button>' : "") + offen.map(e => {
@@ -2145,7 +2137,7 @@ function erlebtSeite(m) {
       '</div></div>';
   }).join("") + '</div>';
   const alleE = S.erlebnisse.filter(e => bestaetigt(e) && aufgabe(e.aufgabe));
-  if (!alleE.length) { m.innerHTML = h + (offen.length ? "" : '<p class="leer"><span class="leer-ic">📷</span>Hier sammeln sich eure Momente, ganz von selbst.</p>'); return; }
+  if (!alleE.length) { m.innerHTML = h + (offen.length ? "" : '<p class="leer"><span class="leer-ic">📷</span>Hier sammeln sich eure Erlebnisse, ganz von selbst.</p>'); return; }
   h += rueckblickHtml();
   const f = ef();
   h += '<p class="unter" id="ezahl" style="margin-top:14px">' + erlebtZahl() + '</p>';
@@ -2171,7 +2163,7 @@ function erlebtDaten() {
   const alle = Object.values(letzte);
   const l = alle.filter(e => {
     const a = aufgabe(e.aufgabe), b = bewVon(e.id);
-    if (q && !(/^\d+$/.test(qn) ? (q[0] === "#" ? a.nr === +qn : String(a.nr).padStart(3, "0").includes(qn) || a.text.includes(qn)) : a.text.toLowerCase().includes(q))) return false;
+    if (q && !(/^\d+$/.test(qn) ? (q[0] === "#" ? a.nr === +qn : String(a.nr).padStart(3, "0").includes(qn) || a.text.includes(qn)) : (a.text.toLowerCase().includes(q) || S.notizen.some(n => !n.r && n.aufgabe === a.id && (n.text || "").toLowerCase().includes(q))))) return false;
     if (f.st === "top") return b.A === 1 && b.B === 1;
     if (f.st === "wieder") return wiederGew(a.id);
     if (f.st === "offen") return b[ich] === undefined;
@@ -2182,7 +2174,7 @@ function erlebtDaten() {
   return { liste: l.sort(so), zaehler: zaehler, alle: alle.length };
 }
 function erlebtZahl() {
-  const d = erlebtDaten(), t = d.liste.length !== d.alle ? d.liste.length + " von " + d.alle + " Momenten" : d.alle + (d.alle === 1 ? " Moment" : " Momente");
+  const d = erlebtDaten(), t = d.liste.length !== d.alle ? d.liste.length + " von " + d.alle + " Erlebnissen" : d.alle + (d.alle === 1 ? " Erlebnis" : " Erlebnisse");
   return esc(t) + (efAnders() ? ' · <button type="button" class="link" onclick="efReset()">↺ Zurücksetzen</button>' : "");
 }
 function erlebtNeu() { lsSet(P + "erlebt-f", EF); const el = $("erlebtInhalt"); if (el) el.innerHTML = erlebtAlbumHtml(); const z = $("ezahl"); if (z) z.innerHTML = erlebtZahl(); }
@@ -2508,7 +2500,7 @@ function bearbeiten(id) {
   const d = ENTWURF[id], neu = !aufgabe(id);
   blatt('<h3>' + (neu ? "Neue Aufgabe" : "Aufgabe #" + String(d.nr).padStart(3, "0")) + '</h3>' +
     '<div class="gross klein" id="edBild">' + bildVorschau(d) + '</div>' +
-    '<label class="feld">Text</label><textarea id="edText" oninput="ENTWURF[\'' + id + '\'].text=this.value" placeholder="Was erwartet euch?">' + esc(d.text) + '</textarea>' +
+    '<label class="feld">Text</label><textarea id="edText" oninput="ENTWURF[\'' + id + '\'].text=this.value;aehnlichPruefen(\'' + id + '\',this.value)" placeholder="Was erwartet euch?">' + esc(d.text) + '</textarea><div id="edAehnlich"></div>' +
     '<label class="feld">Kategorien (eine oder mehrere, die erste bestimmt Farbe und Symbol)</label><div class="katwahl-edit" id="edKats">' + katChipsHtml(id) + '</div>' +
     '<label class="feld">Dauer</label><div class="zeitwahl" style="grid-template-columns:repeat(3,1fr)">' + DAUER.map(x => '<button type="button" class="' + (dauerVon(d) === x[0] ? "an" : "") + '" onclick="dauerUmschalten(\'' + id + '\',\'' + x[0] + '\',this)"><b>' + x[1] + '</b>' + x[2] + '</button>').join("") + '</div>' +
     '<label class="feld">Jahreszeiten (wird nur in den markierten gezogen)</label><div class="jzwahl" id="jzwahl">' + JZ.map((j, i) => '<button type="button" class="' + (d.jz[i] ? "an" : "") + '" onclick="jzUmschalten(\'' + id + '\',' + i + ',this)">' + j[0] + '<br>' + j[1] + '</button>').join("") + '</div>' +
@@ -2679,6 +2671,38 @@ async function muenzBlatt() {
   const log = (r.log || []).slice().reverse();
   blatt(titel + muenzKopf() + (log.length ? '<label class="feld">Verlauf</label><div class="muenz-log">' + log.map(muenzZeile).join("") + '</div><p class="hinweis">Die letzten ' + Math.min(100, log.length) + ' Bewegungen. Aufgezeichnet wird seit dem Update im Dezember 2026.</p>'
     : '<p class="leer"><span class="leer-ic">🪙</span>Noch keine Bewegungen aufgezeichnet. Ab jetzt erscheint hier jeder Gewinn und jeder Dreh mit Credit.</p>') + muenzRegeln());
+}
+// ===== v52: ähnliche Aufgaben beim Anlegen erkennen =====
+function textWoerter(t) { return new Set(String(t || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").split(/[^a-z0-9]+/).filter(w => w.length > 3).map(w => w.slice(0, 7))); }
+function aehnlichkeit(a, b) { if (!a.size || !b.size) return 0; let g = 0; a.forEach(w => { if (b.has(w)) g++; }); return g / Math.min(a.size, b.size) * (2 * g / (a.size + b.size)) ** .5; }
+let AEHN_T = null;
+function aehnlichPruefen(id, txt) {
+  clearTimeout(AEHN_T); AEHN_T = setTimeout(() => {
+    const el = $("edAehnlich"); if (!el) return;
+    if (aufgabe(id) || String(txt).trim().length < 25) { el.innerHTML = ""; return; }   // nur bei neuen Aufgaben
+    const w = textWoerter(txt), l = S.aufgaben.map(a => [a, aehnlichkeit(w, textWoerter(a.text))]).filter(x => x[1] >= .5).sort((x, y) => y[1] - x[1]).slice(0, 2);
+    el.innerHTML = l.length ? '<p class="hinweis" style="margin:6px 0 0">Ähnlich wie ' + l.map(([a]) => '<a href="#" onclick="event.preventDefault();aehnlichZeigen(\'' + a.id + '\')">#' + String(a.nr).padStart(3, "0") + ' „' + esc(a.text.slice(0, 50)) + (a.text.length > 50 ? "…" : "") + '“</a>').join(" und ") + '. Nur ein Hinweis, anlegen geht trotzdem.</p>' : "";
+  }, 400);
+}
+function aehnlichZeigen(aid) { const a = aufgabe(aid); if (a) toast("#" + String(a.nr).padStart(3, "0") + ": " + a.text.slice(0, 160) + (a.text.length > 160 ? " …" : "")); }
+// ===== v52: Feiertags-Bilder ein paar Tage vorher still laden =====
+const FEST_BILDER = { silvester: ["rakete", "uhr", "partyhut", "sektflasche", "gluecksschwein", "kleeblatt"], weihnachten: ["tannenbaum", "schneemann", "schlitten", "rentier", "geschenk", "zuckerstange"], ostern: ["osterhase", "osterkorb", "ei_streifen", "ei_punkte", "ei_zickzack", "ei_blumen", "ei_unten", "ei_oben"], valentin: ["amor", "herzpfeil"], halloween: ["kuerbis", "fledermaus", "geist"], eurertag: ["ringe", "sektflasche", "ballons"], geburtstag: ["torte", "partyhut", "ballons"], sternschnuppe: ["sternschnuppe", "ringe"] };
+function festeAm(D) {
+  const y = D.getFullYear(), mo = D.getMonth(), d = D.getDate(), l = [];
+  if (mo === 11 && d === 31) l.push("silvester"); if (mo === 11 && d >= 24 && d <= 26) l.push("weihnachten");
+  const diff = Math.round((new Date(y, mo, d) - ostersonntag(y)) / 864e5); if (diff >= -2 && diff <= 1) l.push("ostern");
+  if (mo === 1 && d === 14) l.push("valentin"); if (mo === 9 && d === 31) l.push("halloween");
+  const md = String(mo + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"); (S.tage || []).forEach(t => { if (t.d === md) l.push(t.a || "eurertag"); });
+  return l;
+}
+function festVorladen() {
+  try {
+    const heute = tagKey(); if (lsGet(P + "festVor", "") === heute) return; lsSet(P + "festVor", heute);
+    const ids = new Set(); for (let k = 0; k <= 3; k++) festeAm(new Date(NOW() + k * 864e5)).forEach(i => ids.add(i));
+    const bilder = new Set(); ids.forEach(i => (FEST_BILDER[i] || []).forEach(b => bilder.add(FB(b))));
+    if (ids.has("ostern")) EI_INHALT.forEach(n => bilder.add(SB(n)));
+    bilder.add(SB("muenze")); if (ids.size) bilder.forEach(src => { const im = new Image(); im.src = src; });
+  } catch (e) {}
 }
 let SPEICHERT = false;
 async function alleSpeichern() {
@@ -3028,7 +3052,6 @@ function katZiehen(ev, i) {
   ev.target.addEventListener("pointermove", mv); ev.target.addEventListener("pointerup", los); ev.target.addEventListener("pointercancel", los);
 }
 function katKarteNeu() { const c = $("katKarte"); if (c) c.outerHTML = katKarte().replace(/<h3>Kategorien<\/h3>/, ESEITE === "kat" ? "" : "<h3>Kategorien</h3>"); }
-function katSchieben(i, d) { const L = katEntwurf(), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; katKarteNeu(); }
 function katWeg(i) {
   const L = katEntwurf(), k = L[i];
   if (L.filter(x => !x._weg).length <= 1) { toast("Mindestens eine Kategorie braucht es.", true); return; }
@@ -3360,9 +3383,9 @@ function hilfeSeite(m) {
     '<h3>🎉 Freigeschaltete Animationen</h3><p>Zu Weihnachten, Silvester, Ostern, Valentinstag, Halloween, an euren eigenen Tagen und bei runden Erlebnis-Zahlen zeigt die App beim Öffnen eine kleine Animation. Wer sie bis zum Ende ansieht, schaltet sie frei und kann sie unter Einstellungen jederzeit wieder ansehen. An Weihnachten und Ostern steckt beim ersten Ansehen 1 Credit für jeden von euch darin, an einem Geburtstag sind es 3. Eure Tage (Geburtstage, Kennenlerntag …) trägt ein, wer die App eingerichtet hat.</p>' +
     '<h3>🔥 Kleine Reaktionen</h3><p>Im Fenster „Wie war’s für dich?“ kannst du deinem Partner mit einem Sticker antworten. Die Reaktion ist sofort sichtbar und erscheint unter „Erlebt“ beim Erlebnis. Nochmal antippen nimmt sie zurück.</p>' +
     '<h3>👆 Fenster wegwischen</h3><p>Fenster, die von unten hereinkommen, schließt du, indem du sie nach unten wischst.</p>' +
-    '<h3>✨ Erlebt durchsuchen</h3><p>Unter „Erlebt“ suchst du nach Text oder Nummer und filterst nach 🌟 Beide 👍, ♥ Wieder gewünscht, Noch nicht bewertet oder 💬 Mit Notizen. Sortieren geht nach neuesten, ältesten, am besten bewerteten oder am häufigsten erlebten Momenten. Unter „Matches“ könnt ihr nach „Lange nicht erlebt“ sortieren, das holt schöne Erinnerungen wieder hoch.</p><h3>🕰 Rückblick</h3><p>Habt ihr heute vor einem Monat oder einem Jahr etwas erlebt, erscheint es oben unter „Erlebt“. </p>' +
+    '<h3>✨ Erlebt durchsuchen</h3><p>Unter „Erlebt“ suchst du nach Text oder Nummer und filterst nach 🌟 Beide 👍, ♥ Wieder gewünscht, Noch nicht bewertet oder 💬 Mit Notizen. Sortieren geht nach neuesten, ältesten, am besten bewerteten oder am häufigsten erlebten Aufgaben. Unter „Matches“ könnt ihr nach „Lange nicht erlebt“ sortieren, das holt schöne Erinnerungen wieder hoch.</p><h3>🕰 Rückblick</h3><p>Habt ihr heute vor einem Monat oder einem Jahr etwas erlebt, erscheint es oben unter „Erlebt“. </p>' +
     '<h3>✨ Euer Jahr im Rückblick</h3><p>Vom 31. Dezember bis zum 15. Januar lädt die App beim Öffnen zu eurem Jahresrückblick ein. Wart ihr in der Zeit nicht in der App, kommt die Einladung einmal beim nächsten Öffnen. Die Karten wischt ihr seitlich durch. Unter Einstellungen → „Euer Jahr im Rückblick“ könnt ihr jedes Jahr wieder ansehen und ab dem zweiten Jahr zwei Jahre miteinander vergleichen. Am 31.12. um 18 Uhr kommt dazu eine kleine Mitteilung, die ihr unter Mitteilungen abschalten könnt. Habt ihr Orte gesetzt, zeigt eine Karte alle Pinnadeln des Jahres. Die meisten Daten zählt die App seit dem 17.12.2026.</p>' +
-    '<h3>📅 Datum und Ort ändern</h3><p>Mit dem Schalter „📍 Nicht zu Hause“ merkt ihr euch, wenn ein Moment woanders stattfand. Er zählt auch im Jahresrückblick. Datum und Ort lassen sich jederzeit ändern: unter „Erlebt“ auf das Datum mit 📅 tippen. Direkt nach „Haben wir erlebt“ geht es auch mit „ändern“ neben dem Datum, und „Doch nicht, verklickt“ nimmt den Eintrag gleich wieder zurück. Habt ihr eine Aufgabe mehrmals erlebt, stehen im Fenster der Aufgabe alle Male untereinander, jedes mit Datum, Ort und Bewertung zum Ändern. Im Slot-Ergebnis wischt du im geöffneten Fenster seitlich zur nächsten Option.</p><p>Unter Einstellungen → „🏠 Zuhause“ legt ihr euer Zuhause fest. Alles, was nicht als „Nicht zu Hause“ markiert ist, erscheint auf der Karte dort. Mit „🗺 Ort wählen“ setzt ihr eine Pinnadel auf der Karte: suchen, auf die Karte tippen oder „Mein Standort“. Die Karte kommt von OpenStreetMap. Dorthin gehen nur Kartenausschnitte und eure Suchbegriffe, der gespeicherte Ort selbst ist verschlüsselt.</p>' +
+    '<h3>📅 Datum und Ort ändern</h3><p>Mit dem Schalter „📍 Nicht zu Hause“ merkt ihr euch, wenn ein Erlebnis woanders stattfand. Er zählt auch im Jahresrückblick. Datum und Ort lassen sich jederzeit ändern: unter „Erlebt“ auf das Datum mit 📅 tippen. Direkt nach „Haben wir erlebt“ geht es auch mit „ändern“ neben dem Datum, und „Doch nicht, verklickt“ nimmt den Eintrag gleich wieder zurück. Habt ihr eine Aufgabe mehrmals erlebt, stehen im Fenster der Aufgabe alle Male untereinander, jedes mit Datum, Ort und Bewertung zum Ändern. Im Slot-Ergebnis wischt du im geöffneten Fenster seitlich zur nächsten Option.</p><p>Unter Einstellungen → „🏠 Zuhause“ legt ihr euer Zuhause fest. Alles, was nicht als „Nicht zu Hause“ markiert ist, erscheint auf der Karte dort. Mit „🗺 Ort wählen“ setzt ihr eine Pinnadel auf der Karte: suchen, auf die Karte tippen oder „Mein Standort“. Die Karte kommt von OpenStreetMap. Dorthin gehen nur Kartenausschnitte und eure Suchbegriffe, der gespeicherte Ort selbst ist verschlüsselt.</p>' +
     '<h3>🎨 Bilder</h3><p>Fehlt ein Bild, beschreibt im Bearbeiten-Fenster unter „Bild-Idee“, was zu sehen sein soll, und tippt „Bild erzeugen“. Zu Google geht nur diese Idee, nie der Aufgabentext. Gefällt euch das Bild, wird es mit „Nehmen“ für euch beide gespeichert. Die Bilderstellung läuft über Google-Gemini.</p>' +
     '<p>Die App speichert alle Bilder verkleinert auf dem Handy, damit sie sofort da sind. Unter Einstellungen → Bilder holt „Alle Bilder jetzt laden“ neue Bilder sofort, „Bilder neu laden“ braucht ihr nur, wenn ein Bild ausgetauscht wurde.</p>' +
     '<h3>🗂 Kategorien</h3><p>Unter Einstellungen → Kategorien legt ihr beliebig viele an. Antippen öffnet Name, Symbol und Farbe, am ≡ festhalten und ziehen sortiert sie. Beim Löschen sagt ihr, wohin die Aufgaben wandern.</p>' +
@@ -3736,19 +3759,19 @@ function jrKarten(d) {
   const K = [], Z = (x, dez) => '<span data-z="' + x + '"' + (dez ? ' data-dez="' + dez + '"' : "") + '>' + zahlD(x, dez) + '</span>';
   const kacheln = ids => '<div class="jr-kacheln' + (ids.length > 2 ? " viele" : "") + '">' + ids.map(id => kachelHtml(id)).join("") + '</div>';
   const z = d.z, dreh = z.dreh || {}, gd = z.gdreh || {}, gSumme = (gd.A || 0) + (gd.B || 0);
-  K.push('<div class="jr-gross">✨</div><h2>Euer Jahr<br>im Rückblick</h2><div class="jr-jahr">' + d.jahr + '</div><p>Ein kleiner Blick zurück auf eure gemeinsamen Momente.</p><p class="jr-wisch">Zum Weiterblättern seitlich wischen 👉</p>');
-  if (!d.n) K.push('<div class="jr-gross">🌙</div><h3>Noch ganz ruhig</h3><p>In diesem Jahr gab es noch keine gemeinsamen Momente in der App. Alles ganz ohne Eile.</p>');
+  K.push('<div class="jr-gross">✨</div><h2>Euer Jahr<br>im Rückblick</h2><div class="jr-jahr">' + d.jahr + '</div><p>Ein kleiner Blick zurück auf eure gemeinsamen Erlebnisse.</p><p class="jr-wisch">Zum Weiterblättern seitlich wischen 👉</p>');
+  if (!d.n) K.push('<div class="jr-gross">🌙</div><h3>Noch ganz ruhig</h3><p>In diesem Jahr gab es noch keine gemeinsamen Erlebnisse in der App. Alles ganz ohne Eile.</p>');
   else {
-    K.push('<p class="jr-klein">Eure gemeinsamen Momente</p><div class="jr-zahl">' + Z(d.n) + '</div><p>' + (d.n === 1 ? "Moment" : "Momente") + ' habt ihr zusammen erlebt' + (d.versch !== d.n ? (d.versch === 1 ? ", immer mit derselben Aufgabe" : ', mit ' + Z(d.versch) + ' verschiedenen Aufgaben') : "") + '.</p>' +
+    K.push('<p class="jr-klein">Eure gemeinsamen Erlebnisse</p><div class="jr-zahl">' + Z(d.n) + '</div><p>' + (d.n === 1 ? "Erlebnis" : "Erlebnisse") + ' hattet ihr zusammen' + (d.versch !== d.n ? (d.versch === 1 ? ", immer mit derselben Aufgabe" : ', mit ' + Z(d.versch) + ' verschiedenen Aufgaben') : "") + '.</p>' +
       '<div class="jr-reihe"><div class="jr-box"><b>' + Z(d.proMonat, d.proMonat < 10 ? 1 : 0) + '</b><span>im Schnitt pro Monat</span></div><div class="jr-box"><b>' + Z(d.erst) + '</b><span>zum ersten Mal erlebt</span></div></div>' +
       (d.nochmal ? '<p>' + Z(d.nochmal) + '-mal habt ihr etwas noch einmal erlebt.</p>' : ""));
     K.push('<p class="jr-klein">Wann es am schönsten war</p>' +
       (d.monat ? '<p>Am meisten los war im<br><b style="font-size:1.6rem">' + undListe(d.monat.keys.map(k => MONATE[k])) + '</b></p>' : "") +
       (d.wtag ? '<p>Euer Lieblingstag: <b>' + undListe(d.wtag.keys.map(k => WTAGE[k])) + '</b></p>' : "") +
       (d.jz ? '<p>Eure Jahreszeit: <b>' + undListe(d.jz.keys.map(k => JZEITEN[k][0] + " " + JZEITEN[k][1])) + '</b></p>' : "") +
-      (d.weg ? '<p>📍 <b>' + Z(d.weg) + '</b> ' + (d.weg === 1 ? "Moment fand" : "Momente fanden") + ' nicht zu Hause statt.</p>' : "") +
+      (d.weg ? '<p>📍 <b>' + Z(d.weg) + '</b> ' + (d.weg === 1 ? "Erlebnis fand" : "Erlebnisse fanden") + ' nicht zu Hause statt.</p>' : "") +
       (d.haeufig ? '<p class="jr-klein" style="margin-top:18px">Am häufigsten erlebt · ' + d.haeufig.n + '×</p>' + kacheln(d.haeufig.ids.slice(0, 3)) + (d.haeufig.ids.length > 3 ? '<p class="jr-hinweis">und ' + (d.haeufig.ids.length - 3) + ' weitere genauso oft</p>' : "") : ""));
-    if (d.orte.length || (S.heim && d.daheim)) K.push('<p class="jr-klein">Eure Orte</p><div class="jr-map"></div>' + (S.heim && d.daheim ? '<p>🏠 ' + Z(d.daheim) + (d.daheim === 1 ? " Moment" : " Momente") + ' zu Hause</p>' : "") + (!d.orte.length ? "" : '<p>📍 ' + (d.orte.length === 1 ? "Ein Ort" : Z(d.orte.length) + " Orte") + (d.orte[0].z > 1 && d.orte[0].n ? ', am häufigsten: <b>' + esc(d.orte[0].n) + '</b>' : d.orte.some(o => o.n) ? ': <b>' + undListe(d.orte.filter(o => o.n).slice(0, 3).map(o => esc(o.n))) + '</b>' + (d.orte.filter(o => o.n).length > 3 ? " und mehr" : "") : "") + '</p>') + '<button type="button" class="link" onclick="jrKarteGross()">⤢ Größer ansehen</button>');
+    if (d.orte.length || (S.heim && d.daheim)) K.push('<p class="jr-klein">Eure Orte</p><div class="jr-map"></div>' + (S.heim && d.daheim ? '<p>🏠 ' + Z(d.daheim) + (d.daheim === 1 ? " Erlebnis" : " Erlebnisse") + ' zu Hause</p>' : "") + (!d.orte.length ? "" : '<p>📍 ' + (d.orte.length === 1 ? "Ein Ort" : Z(d.orte.length) + " Orte") + (d.orte[0].z > 1 && d.orte[0].n ? ', am häufigsten: <b>' + esc(d.orte[0].n) + '</b>' : d.orte.some(o => o.n) ? ': <b>' + undListe(d.orte.filter(o => o.n).slice(0, 3).map(o => esc(o.n))) + '</b>' + (d.orte.filter(o => o.n).length > 3 ? " und mehr" : "") : "") + '</p>') + '<button type="button" class="link" onclick="jrKarteGross()">⤢ Größer ansehen</button>');
     if (d.kats.length) {
       const max = d.kats[0].n, lieb = d.kats.filter(x => x.n === max).map(x => x.k.zeichen + " " + esc(x.k.name));
       K.push('<p class="jr-klein">Eure Kategorien</p><h3>' + (lieb.length > 1 ? "Gleich beliebt: " : "Am liebsten: ") + undListe(lieb) + '</h3>' +
@@ -3757,15 +3780,26 @@ function jrKarten(d) {
     }
     K.push('<p class="jr-klein">Bewertungen und Matches</p>' +
       '<div class="jr-reihe"><div class="jr-box"><b>' + Z(d.top) + '</b><span>🌟 neue Top-Matches</span></div><div class="jr-box"><b>' + Z(d.match) + '</b><span>💛 neue Matches</span></div></div>' +
-      (d.bewertet ? '<p>Gleich bewertet habt ihr<br><b style="font-size:1.6rem">' + Z(d.einig) + ' von ' + d.bewertet + '</b> Momenten.</p>' : "") +
+      (d.bewertet ? '<p>Gleich bewertet habt ihr<br><b style="font-size:1.6rem">' + Z(d.einig) + ' von ' + d.bewertet + '</b> Erlebnissen.</p>' : "") +
       (d.herz ? '<p>♥ ' + Z(d.herz) + '-mal hieß es: „Das will ich wieder.“</p>' : ""));
-    if (d.moment) K.push('<p class="jr-klein">' + (d.moment.ids.length > 1 ? "Eure Momente des Jahres" : "Euer Moment des Jahres") + '</p><div class="jr-gross">🏆</div>' + kacheln(d.moment.ids) +
+    if (d.moment) K.push('<p class="jr-klein">' + (d.moment.ids.length > 1 ? "Eure Erlebnisse des Jahres" : "Euer Erlebnis des Jahres") + '</p><div class="jr-gross">🏆</div>' + kacheln(d.moment.ids) +
       d.moment.ids.map(id => '<p>' + esc(aufgabe(id).text) + '</p>').join("") + (d.moment.mehr ? '<p class="jr-hinweis">Genauso schön fandet ihr noch ' + d.moment.mehr + ' weitere.</p>' : ""));
   }
   K.push('<div class="jr-jackpot"></div><p class="jr-klein">An den Walzen</p><div class="jr-gross">🎰</div>' +
     '<div class="jr-reihe"><div class="jr-box"><b>' + Z(dreh.A || 0) + '</b><span>🤫 ' + esc(name("A")) + ' allein</span></div><div class="jr-box"><b>' + Z(dreh.B || 0) + '</b><span>🤫 ' + esc(name("B")) + ' allein</span></div></div>' +
     '<div class="jr-box" style="margin:0 0 10px"><b>' + Z(gSumme) + '</b><span>👀 gemeinsam gedreht</span></div>' +
     '<div class="jr-reihe"><div class="jr-box"><b>' + Z(z.jackpot || 0) + '</b><span>Jackpots, drei gleiche</span></div><div class="jr-box"><b>' + Z(z.spannung || 0) + '</b><span>Spannungs-Walzen</span></div></div>' + jrSeit(d));
+  (() => {   // v52: kleine Extras (Reaktionen, Vormerkungen, Münztopf, Animationen)
+    const rk = S.notizen.filter(n => n.r && jahrVon(n.am) === +d.jahr), zr = {}; rk.forEach(n => zr[n.r] = (zr[n.r] || 0) + 1);
+    const lieb = Object.keys(zr).sort((a, b) => zr[b] - zr[a])[0], L = (S.lokal.fest || {}).frei || {}, an = Object.keys(L).filter(k => jahrVon(L[k]) === +d.jahr).length;
+    const box = (z, t) => '<div class="jr-box"><b>' + z + '</b><span>' + t + '</span></div>', b = [];
+    if (rk.length) b.push(box(Z(rk.length), "Reaktionen" + (lieb ? ", am liebsten " + lieb : "")));
+    if (z.vormerk) b.push(box(Z(z.vormerk), "🗓 Vormerkungen"));
+    if (z.cplus) b.push(box(Z(z.cplus), "🪙 Credits gewonnen"));
+    if (z.cminus) b.push(box(Z(z.cminus), "🎰 Credits verdreht"));
+    if (an) b.push(box(Z(an), "🎉 Animationen freigeschaltet"));
+    if (b.length) K.push('<p class="jr-klein">Kleine Extras</p><div class="jr-gross">✨</div><div class="jr-reihe" style="flex-wrap:wrap">' + b.join("") + '</div>');
+  })();
   K.push('<p class="jr-klein">Eure Sammlung</p><div class="jr-gross">💌</div>' +
     '<div class="jr-reihe"><div class="jr-box"><b>' + Z(z.neu || 0) + '</b><span>neue Ideen</span></div><div class="jr-box"><b>' + Z(z.bilder || 0) + '</b><span>gemalte Bilder</span></div>' +
     '<div class="jr-box"><b>' + Z(d.notizen) + '</b><span>💬 Notizen</span></div><div class="jr-box"><b>' + Z(d.fotos) + '</b><span>📷 Fotos</span></div></div>' + jrSeit(d));
@@ -3814,7 +3848,7 @@ function jrFaellig() {
 }
 function jrFenster(y) {
   lsSet(P + "jr-auf-" + y, Date.now());
-  blatt('<div class="wk"><div class="wk-ic">✨</div><h3>Euer Jahr im Rückblick</h3><div class="jr-jahr" style="font-size:2.4rem">' + y + '</div><p>Ein kleiner Blick zurück auf eure gemeinsamen Momente.</p>' +
+  blatt('<div class="wk"><div class="wk-ic">✨</div><h3>Euer Jahr im Rückblick</h3><div class="jr-jahr" style="font-size:2.4rem">' + y + '</div><p>Ein kleiner Blick zurück auf eure gemeinsamen Erlebnisse.</p>' +
     '<button type="button" class="knopf gold breit" onclick="blattZu();jrZeigen(' + y + ')">Ansehen</button><button type="button" class="knopf breit" onclick="blattZu()">Später</button>' +
     '<p class="hinweis">Jederzeit wieder unter Einstellungen → „Euer Jahr im Rückblick“.</p></div>');
 }
@@ -3829,7 +3863,7 @@ function jrVergleich(a, b) {
   const A = jrDaten(a), B = jrDaten(b), r = (t, f) => '<tr><td>' + t + '</td><td>' + f(A) + '</td><td>' + f(B) + '</td></tr>';
   const n = x => x || 0, lieb = d => d.kats.length ? d.kats[0].k.zeichen : "–";
   blatt('<h3>✨ ' + a + ' und ' + b + '</h3><table class="jr-vgl"><thead><tr><th></th><th>' + a + '</th><th>' + b + '</th></tr></thead><tbody>' +
-    r("Gemeinsame Momente", d => d.n) + r("Im Schnitt pro Monat", d => zahlD(d.proMonat, 1)) + r("Verschiedene Aufgaben", d => d.versch) + r("Zum ersten Mal erlebt", d => d.erst) +
+    r("Gemeinsame Erlebnisse", d => d.n) + r("Im Schnitt pro Monat", d => zahlD(d.proMonat, 1)) + r("Verschiedene Aufgaben", d => d.versch) + r("Zum ersten Mal erlebt", d => d.erst) +
     r("Lieblingskategorie", lieb) + r("🌟 Neue Top-Matches", d => d.top) + r("💛 Neue Matches", d => d.match) + r("Gleich bewertet", d => d.bewertet ? d.einig + " von " + d.bewertet : "–") + r("♥ Wieder gewünscht", d => d.herz) + r("📍 Nicht zu Hause", d => d.weg) + r("🗺 Orte", d => d.orte.length) +
     r("🤫 " + esc(name("A")) + " allein gedreht", d => n((d.z.dreh || {}).A)) + r("🤫 " + esc(name("B")) + " allein gedreht", d => n((d.z.dreh || {}).B)) + r("👀 Gemeinsam gedreht", d => n((d.z.gdreh || {}).A) + n((d.z.gdreh || {}).B)) +
     r("Jackpots", d => n(d.z.jackpot)) + r("Spannungs-Walzen", d => n(d.z.spannung)) + r("Neue Ideen", d => n(d.z.neu)) + r("Gemalte Bilder", d => n(d.z.bilder)) + r("💬 Notizen", d => d.notizen) + r("📷 Fotos", d => d.fotos) +
@@ -3927,6 +3961,7 @@ function vormerkSpeichern(id, weg) {
     const [y, m, d] = tag.split("-").map(Number), [hh, mm] = uhr ? uhr.split(":").map(Number) : [0, 0];
     termin = { t: new Date(y, m - 1, d, hh, mm).getTime(), uhr: uhr, geheim: !!($("vmGeheim") || {}).checked, von: ichP(), gesetzt: NOW() };
   }
+  if (termin && !terminAktiv(alt)) zaehlMelden("vormerk");
   const x = Object.assign({}, alt, { termin: termin, v: (alt.v || 0) + 1, geaendert: NOW(), von: ichP() });
   S.aufgaben[i] = x; if (ENTWURF[id]) ENTWURF[id].termin = termin; speichern(); haptik(12); aufgabeSenden(x, alt.v || 0);
   if (weg) { toast("Nicht mehr vorgemerkt."); zurueckOderZu(); return; }
@@ -4244,6 +4279,7 @@ function sperreWeg() {
   zeichne();
   if (S && !lsGet(P + "willkommen", null)) setTimeout(() => { if (S && !$("blattOv").classList.contains("an")) willkommen(); }, 700);
   else if (S) setTimeout(() => { const jr = () => { const y = S && jrFaellig(); if (y && !$("blattOv").classList.contains("an")) jrFenster(y); }; let f = false; try { f = festPruefen(jr); } catch (e) {} if (!f) jr(); }, 900);
+  if (S) setTimeout(festVorladen, 4000);   // Feiertags-Bilder vorab laden
   setTimeout(korbAufraeumen, 4000);
 }
 async function sperren() { liveStop(); await spJetzt(); Object.keys(FOTOS).forEach(k => delete FOTOS[k]); document.querySelectorAll(".fotogross").forEach(o => o.remove()); S = null; SCHLUESSEL = null; GERAET = null; ENTWURF = {}; blattZu(); $("inhalt").innerHTML = ""; sperreZeigen("pin"); }
